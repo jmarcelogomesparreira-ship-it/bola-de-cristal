@@ -135,7 +135,7 @@ select,input[type=number]{font:inherit;font-size:14px;padding:8px 10px;border-ra
 .big{font-size:40px;font-weight:800;letter-spacing:-1px;font-variant-numeric:tabular-nums;line-height:1.05}
 .note{font-size:12.5px;color:var(--ink3);margin-top:10px}
 .callout{background:var(--brandSoft);border-radius:14px;padding:12px 14px;font-size:14px;color:var(--ink)}
-.warn{background:var(--badBg);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:12px;display:none}
+.warn{background:var(--brandSoft);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:12px;display:none}
 
 table.t{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
 .t th{text-align:right;font-weight:700;color:var(--ink2);padding:9px 10px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card);white-space:nowrap}
@@ -579,6 +579,7 @@ footer{color:var(--ink3);font-size:12.5px;text-align:center;padding:10px 0 30px}
       <h3 style="margin-top:14px">Limites dos dados</h3>
       <ul class="lim">
         <li>O Banco Central não divulga o nome de quem respondeu, então não dá para saber qual banco errou mais. A comparação possível é com o Top 5.</li>
+        <li>O próprio Banco Central só começou a divulgar o Top 5 do PIB em setembro de 2025. Por isso o PIB ainda não tem anos fechados para comparar na aba Top 5.</li>
         <li>O IBGE revisa o PIB depois. Aqui vale o número mais recente, que pode ser diferente do que saiu na primeira divulgação.</li>
         <li>O critério do dólar no Focus mudou em 2021 (de fim do ano para média de dezembro).</li>
         <li>Errar não quer dizer incompetência: choques como a pandemia, guerras e secas não estão no radar de ninguém em janeiro.</li>
@@ -838,7 +839,8 @@ function renderTop5(){
   const k=t5K;
   const rows = fechados(k).map(y=>{ const m=prev(k,y,`${y}-01`), t=t5(k,y,`${y}-01`), r=REAL(k,y); return t==null?null:{y,m,t,r,em:Math.abs(r-m),et:Math.abs(r-t)}; }).filter(Boolean);
   const w=$("#t5Warn");
-  if (!rows.length){ w.style.display="block"; w.textContent = `O Top 5 de ${NOME[k]} só aparece nos dados a partir de ${Object.keys(D.top5[k]||{}).sort()[0]||"—"}, então ainda não há anos fechados para comparar.`; }
+  if (!rows.length){ w.style.display="block"; const ini=Object.values(D.top5[k]||{}).flat().map(x=>x[0]).sort()[0]; const y1=ini?(+ini.slice(0,4)+(ini.slice(5,7)==="01"?0:1)):null;
+    w.innerHTML = `ℹ️ <b>Limite dos dados do Banco Central:</b> o próprio BC só começou a divulgar o Top 5 de ${NOME[k]} em ${ini?mlong(ini):"data recente"}. Como o painel compara a previsão de janeiro com o ano já fechado, a primeira comparação possível será a de ${y1??"—"}, quando o resultado oficial sair.`; }
   else w.style.display="none";
   const vT=rows.filter(x=>x.et<x.em-1e-9).length, vM=rows.filter(x=>x.em<x.et-1e-9).length, emp=rows.length-vT-vM;
   $("#t5Kpis").innerHTML = rows.length ? [
