@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bola de Cristal — o mercado acertou?</title>
+<meta name="description" content="Painel com dados oficiais do Banco Central: o que o mercado previa para inflação, Selic, PIB e dólar (pesquisa Focus) × o que aconteceu de verdade, desde 2002.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Bola de Cristal — o mercado acertou?">
+<meta property="og:description" content="25 anos de previsões do boletim Focus contra a realidade: inflação, Selic, PIB e dólar. Jogue contra o mercado.">
+<meta property="og:image" content="https://jmarcelogomesparreira-ship-it.github.io/bola-de-cristal/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://jmarcelogomesparreira-ship-it.github.io/bola-de-cristal/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://jmarcelogomesparreira-ship-it.github.io/bola-de-cristal/og.jpg">
+<meta name="theme-color" content="#0b7d7d">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%230d8f8f'/><circle cx='32' cy='28' r='15' fill='white' opacity='.92'/><circle cx='26' cy='23' r='4' fill='%230d8f8f' opacity='.35'/><rect x='18' y='44' width='28' height='7' rx='3' fill='white'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="vendor/chart.umd.js"></script>
+<script src="dados/dados.js"></script>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f2f7f7; --card:#ffffff; --card2:#eef6f5; --line:#dce8e7; --grid:#e6efee;
+  --ink:#10201f; --ink2:#4b5f5d; --ink3:#7d908e;
+  --brand:#0d8f8f; --brand2:#0a7474; --brand3:#06504f; --brandSoft:#d9f1ef;
+  --grad:linear-gradient(135deg,#2cc6b6 0%,#0d8f8f 45%,#0d4a63 100%);
+  --s-prev:#0d8f8f; --s-real:#ef5a3c; --s-top5:#7a5af0; --s-meta:#1f9d55; --s-band:rgba(31,157,85,.13);
+  --c-IPCA:#ef5a3c; --c-Selic:#2f6fdf; --c-PIB:#1f9d55; --c-Cambio:#d99a00;
+  --good:#0a7d2c; --goodBg:#e3f5e8; --bad:#c2410c; --badBg:#fdeadf;
+  --shadow:0 1px 2px rgba(0,50,50,.05),0 6px 22px rgba(0,50,50,.07);
+  --r:18px;
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0c1515; --card:#142121; --card2:#1a2b2a; --line:#253938; --grid:#1f302f;
+  --ink:#e8f3f2; --ink2:#a9bdbb; --ink3:#7a8e8c;
+  --brand:#2cc6b6; --brand2:#4fd6c7; --brand3:#9ff0e6; --brandSoft:#123533;
+  --grad:linear-gradient(135deg,#0b5f5f 0%,#0a4d55 50%,#082f40 100%);
+  --s-prev:#2cc6b6; --s-real:#ff7a5c; --s-top5:#a28cff; --s-meta:#4ade80; --s-band:rgba(74,222,128,.12);
+  --c-IPCA:#ff7a5c; --c-Selic:#5b8ff0; --c-PIB:#4ade80; --c-Cambio:#f2b62a;
+  --good:#4ade80; --goodBg:#16301f; --bad:#fb923c; --badBg:#3a2213;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 22px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.45}
+button{font:inherit;cursor:pointer}
+a{color:var(--brand2)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+
+header.top{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top-row{display:flex;align-items:center;gap:12px;height:62px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.3px;white-space:nowrap}
+.logo .ico{width:36px;height:36px;border-radius:11px;background:var(--grad);display:grid;place-items:center;color:#fff;font-size:19px;box-shadow:0 4px 12px rgba(13,143,143,.35)}
+.logo small{display:block;font-weight:500;font-size:11.5px;color:var(--ink3);letter-spacing:0}
+.top-actions{margin-left:auto;display:flex;gap:6px}
+.ibtn{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;font-size:16px}
+.ibtn:hover{border-color:var(--brand)}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-bottom:10px}
+nav.tabs::-webkit-scrollbar{display:none}
+.tab{border:0;background:transparent;color:var(--ink2);padding:8px 13px;border-radius:999px;font-weight:600;font-size:14px;white-space:nowrap}
+.tab:hover{background:var(--brandSoft);color:var(--ink)}
+.tab.on{background:var(--ink);color:var(--bg)}
+:root[data-theme="dark"] .tab.on{background:var(--brand);color:#04201e}
+
+main{padding:22px 0 110px}
+.view{display:none;animation:fade .25s ease}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h2.vt{font-size:26px;letter-spacing:-.5px;margin:4px 0 4px}
+p.vs{color:var(--ink2);margin:0 0 18px;max-width:780px}
+
+.hero{background:var(--grad);border-radius:26px;color:#fff;padding:28px 28px 26px;position:relative;overflow:hidden;box-shadow:0 12px 34px rgba(8,90,95,.28)}
+.hero:after{content:"";position:absolute;right:-50px;top:-70px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle at 35% 35%,rgba(255,255,255,.28),rgba(255,255,255,.05) 60%,transparent 70%)}
+.hero:before{content:"";position:absolute;right:110px;bottom:-100px;width:210px;height:210px;border-radius:50%;background:rgba(255,255,255,.07)}
+.hero h1{margin:0 0 6px;font-size:34px;letter-spacing:-.8px;line-height:1.1;max-width:680px}
+.hero p{margin:0;opacity:.93;max-width:640px}
+.hero .pill{display:inline-flex;gap:6px;align-items:center;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28);padding:4px 11px;border-radius:999px;font-size:12.5px;font-weight:600;margin-bottom:12px}
+.hero .acts{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;position:relative;z-index:1}
+.btn{border:0;border-radius:12px;padding:10px 16px;font-weight:700;font-size:14px}
+.btn.w{background:#fff;color:#0a5c5c}
+.btn.g{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35)}
+.btn.p{background:var(--brand);color:#fff}
+:root[data-theme="dark"] .btn.p{color:#04201e}
+.btn.o{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:default}
+
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+.span2{grid-column:span 2}
+.span3{grid-column:span 3}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px;position:relative;min-width:0}
+.card h3{margin:0 0 2px;font-size:16px;letter-spacing:-.2px;padding-right:34px}
+.card .sub{color:var(--ink3);font-size:13px;margin:0 0 12px;padding-right:30px}
+.help{position:absolute;top:14px;right:14px;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--card2);color:var(--ink2);font-weight:700;font-size:13px;display:grid;place-items:center}
+.help:hover{background:var(--brand);color:#fff;border-color:var(--brand)}
+
+.kpi .lab{font-size:13px;color:var(--ink2);font-weight:600;padding-right:30px}
+.kpi .val{font-size:27px;font-weight:800;letter-spacing:-.6px;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.kpi .var{font-size:12.5px;font-weight:600;color:var(--ink3)}
+.kpi .spk{position:relative;height:44px;margin-top:8px}
+.kpi .when{font-size:11.5px;color:var(--ink3);margin-top:4px}
+.mini .val{font-size:24px}
+.up{color:var(--bad)} .dn{color:var(--c-Selic)} .ok{color:var(--good)}
+
+.chart{position:relative;height:320px}
+.chart.sm{height:250px}
+.chart.lg{height:380px}
+.seg{display:inline-flex;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;color:var(--ink2);padding:6px 11px;border-radius:9px;font-weight:600;font-size:13px}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.seg button:disabled{opacity:.4;cursor:default}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+.bar.sticky{position:sticky;top:112px;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);padding:8px 0;margin:-8px 0 8px}
+select,input[type=number]{font:inherit;font-size:14px;padding:8px 10px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);margin:-4px 0 8px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.legend i.sq{height:10px;width:10px;border-radius:3px}
+.legend i.dot{height:9px;width:9px;border-radius:50%}
+
+.story{display:flex;gap:12px;align-items:flex-start}
+.story .n{flex:none;width:34px;height:34px;border-radius:11px;background:var(--brandSoft);color:var(--brand3);font-weight:800;display:grid;place-items:center;font-size:17px}
+.story b{display:block;margin-bottom:3px}
+.story p{margin:0;color:var(--ink2);font-size:14px}
+
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700}
+.badge.good{background:var(--goodBg);color:var(--good)}
+.badge.bad{background:var(--badBg);color:var(--bad)}
+.badge.neu{background:var(--card2);color:var(--ink2);border:1px solid var(--line)}
+.big{font-size:40px;font-weight:800;letter-spacing:-1px;font-variant-numeric:tabular-nums;line-height:1.05}
+.note{font-size:12.5px;color:var(--ink3);margin-top:10px}
+.callout{background:var(--brandSoft);border-radius:14px;padding:12px 14px;font-size:14px;color:var(--ink)}
+.warn{background:var(--badBg);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:12px;display:none}
+
+table.t{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.t th{text-align:right;font-weight:700;color:var(--ink2);padding:9px 10px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card);white-space:nowrap}
+.t td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--grid);white-space:nowrap}
+.t th:first-child,.t td:first-child{text-align:left}
+.t tr:hover td{background:var(--card2)}
+.tbox{max-height:560px;overflow:auto;border-radius:12px;border:1px solid var(--line)}
+
+/* jogo */
+.game-year{font-size:54px;font-weight:800;letter-spacing:-1.5px;line-height:1;color:var(--brand2)}
+.ctx{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.ctx div{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.ctx small{display:block;color:var(--ink3);font-size:12px;font-weight:600}
+.ctx b{font-size:18px;font-variant-numeric:tabular-nums}
+.guess{font-size:44px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;color:var(--brand2);margin:6px 0}
+.score{display:flex;gap:10px;align-items:center;justify-content:center;font-weight:800;font-size:22px}
+.score span{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:8px 14px;min-width:110px;text-align:center}
+.score small{display:block;font-size:11.5px;color:var(--ink3);font-weight:600}
+.reveal{display:none;margin-top:14px}
+.reveal.on{display:block;animation:fade .3s ease}
+.rrow{display:grid;grid-template-columns:120px 1fr 90px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.rrow .track{height:12px;background:var(--card2);border-radius:999px;position:relative;border:1px solid var(--line)}
+.rrow .fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px}
+.rrow b{text-align:right;font-variant-numeric:tabular-nums}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:8px}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots i.w{background:var(--good)} .dots i.l{background:var(--bad)} .dots i.e{background:var(--ink3)} .dots i.c{outline:2px solid var(--brand);outline-offset:2px}
+
+.sl{margin:4px 0 18px}
+.sl label{display:flex;justify-content:space-between;font-weight:600;font-size:14px;margin-bottom:6px}
+.sl label span{font-variant-numeric:tabular-nums;color:var(--brand2);font-weight:800}
+input[type=range]{width:100%;accent-color:var(--brand)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{border:1px solid var(--line);background:var(--card2);color:var(--ink2);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:600}
+.chip:hover{border-color:var(--brand);color:var(--ink)}
+.field{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--ink2)}
+
+.src{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--grid)}
+.src:last-child{border-bottom:0}
+.src .ic{flex:none;width:38px;height:38px;border-radius:12px;background:var(--brandSoft);display:grid;place-items:center;font-size:18px}
+.src p{margin:2px 0 0;color:var(--ink2);font-size:13.5px}
+.lim li{margin-bottom:6px;color:var(--ink2);font-size:14px}
+
+nav.bottom{display:none}
+@media (max-width:860px){
+  .g4{grid-template-columns:repeat(2,1fr)}
+  .g3,.g2{grid-template-columns:1fr}
+  .span2,.span3{grid-column:auto}
+  .hero h1{font-size:26px}
+  .hero{padding:22px 20px}
+  nav.tabs{display:none}
+  .bar.sticky{top:62px}
+  nav.bottom{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:45;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));justify-content:space-around}
+  nav.bottom button{border:0;background:transparent;color:var(--ink3);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;font-weight:600;padding:4px 6px;border-radius:10px;min-width:58px}
+  nav.bottom button span{font-size:19px;line-height:1}
+  nav.bottom button.on{color:var(--brand2)}
+  .chart{height:270px}
+  .big{font-size:32px}
+  .logo small{display:none}
+  .ctx{grid-template-columns:1fr 1fr 1fr}
+  .ctx b{font-size:15px}
+  .rrow{grid-template-columns:90px 1fr 70px}
+}
+@media (max-width:420px){.kpi .val{font-size:22px}.game-year{font-size:44px}}
+
+.scrim{position:fixed;inset:0;background:rgba(2,20,20,.45);z-index:60;display:none}
+.scrim.on{display:block}
+.sheet{position:fixed;z-index:61;background:var(--card);color:var(--ink);border-radius:22px;box-shadow:0 20px 60px rgba(0,0,0,.3);display:none;max-height:86vh;overflow:auto}
+.sheet.on{display:block}
+.sheet.modal{left:50%;top:50%;transform:translate(-50%,-50%);width:min(720px,94vw);padding:22px}
+.sheet.menu{left:10px;right:10px;bottom:76px;padding:10px}
+.sheet.menu button{display:flex;gap:12px;align-items:center;width:100%;border:0;background:transparent;color:var(--ink);padding:12px;border-radius:12px;font-weight:600;font-size:15px}
+.sheet.menu button:hover{background:var(--card2)}
+.sheet h3{margin:0 0 8px}
+.x{position:absolute;right:14px;top:14px}
+details{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px;background:var(--card2)}
+summary{font-weight:700;cursor:pointer}
+details p{margin:8px 0 2px;color:var(--ink2);font-size:14px}
+dl.glo{display:grid;grid-template-columns:max-content 1fr;gap:8px 14px;font-size:14px}
+dl.glo dt{font-weight:800}
+dl.glo dd{margin:0;color:var(--ink2)}
+.hseg{margin:6px 0 14px}
+.pop{position:fixed;z-index:70;max-width:300px;background:var(--ink);color:var(--bg);font-size:13.5px;padding:12px 14px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.3);display:none}
+.pop.on{display:block}
+
+.tour-hole{position:fixed;z-index:80;border-radius:16px;box-shadow:0 0 0 9999px rgba(2,20,20,.55);transition:all .3s ease;pointer-events:none}
+.tour-box{position:fixed;z-index:81;width:min(330px,90vw);background:var(--card);color:var(--ink);border-radius:18px;padding:16px;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.tour-box p{margin:6px 0 12px;color:var(--ink2);font-size:14px}
+.tour-box .row{display:flex;justify-content:space-between;align-items:center}
+.tour-box .cnt{font-size:12px;color:var(--ink3)}
+
+body.tv header.top,body.tv nav.bottom{display:none}
+body.tv main{padding-top:16px}
+body.tv .help{display:none}
+.tvbar{display:none;position:fixed;right:16px;bottom:16px;z-index:50;background:var(--ink);color:var(--bg);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;gap:10px;align-items:center}
+body.tv .tvbar{display:flex}
+.tvbar button{border:0;background:var(--brand);color:#fff;border-radius:999px;padding:4px 10px;font-weight:700}
+.prog{height:3px;background:var(--brand);position:fixed;top:0;left:0;z-index:51;width:0;display:none}
+body.tv .prog{display:block}
+footer{color:var(--ink3);font-size:12.5px;text-align:center;padding:10px 0 30px}
+</style>
+</head>
+<body>
+<div class="prog" id="prog"></div>
+
+<header class="top">
+  <div class="wrap">
+    <div class="top-row">
+      <div class="logo"><div class="ico">🔮</div><div>Bola de Cristal<small>o mercado acertou?</small></div></div>
+      <div class="top-actions">
+        <button class="ibtn" id="bTour" title="Fazer o tour" aria-label="Fazer o tour">🧭</button>
+        <button class="ibtn" id="bAjuda" title="Central de ajuda" aria-label="Central de ajuda">?</button>
+        <button class="ibtn" id="bTV" title="Modo TV" aria-label="Modo TV">📺</button>
+        <button class="ibtn" id="bTema" title="Tema claro/escuro" aria-label="Trocar tema">🌙</button>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button class="tab on" data-v="inicio">Início</button>
+      <button class="tab" data-v="acertou">O mercado acertou?</button>
+      <button class="tab" data-v="top5">Top 5 × Mercado</button>
+      <button class="tab" data-v="hoje">Previsões de hoje</button>
+      <button class="tab" data-v="incerteza">Incerteza</button>
+      <button class="tab" data-v="meta">Meta de inflação</button>
+      <button class="tab" data-v="copom">Copom</button>
+      <button class="tab" data-v="jogo">Jogo</button>
+      <button class="tab" data-v="simular">Simular</button>
+      <button class="tab" data-v="tabela">Tabela</button>
+      <button class="tab" data-v="sobre">Sobre</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ============ INÍCIO ============ -->
+<section class="view on" id="v-inicio">
+  <div class="hero" id="hero">
+    <div class="pill" id="heroUpd">● última pesquisa Focus</div>
+    <h1>O mercado acertou?</h1>
+    <p>Toda semana o Banco Central pergunta a uns 140 bancos e consultorias quanto vão ser a inflação, os juros, o PIB e o dólar. Aqui você vê 25 anos dessas previsões contra o que aconteceu de verdade.</p>
+    <div class="acts">
+      <button class="btn w" id="heroTour">🧭 Fazer o tour</button>
+      <button class="btn g" data-go="jogo">🎯 Jogar contra o mercado</button>
+      <button class="btn g" data-go="acertou">📉 Ver os erros</button>
+    </div>
+  </div>
+
+  <div class="grid g4" style="margin-top:16px" id="kpis"></div>
+
+  <div class="grid g3" style="margin-top:14px">
+    <div class="card span2" id="cardPlacar">
+      <button class="help" data-h="placar">?</button>
+      <h3>Placar: o que o mercado previa em janeiro × o que aconteceu</h3>
+      <p class="sub">Cada ano: a barra é a previsão feita no começo do ano; o ponto é o resultado de verdade.</p>
+      <div class="bar"><div class="seg" id="segPlacar"></div></div>
+      <div class="legend"><span><i class="sq" style="background:var(--s-prev)"></i>Previsão de janeiro</span><span><i class="dot" style="background:var(--s-real)"></i>Aconteceu</span><span><i class="sq" style="background:var(--line)"></i>Ano em andamento (previsão atual)</span></div>
+      <div class="chart"><canvas id="chPlacar"></canvas></div>
+    </div>
+    <div class="card" id="cardStory">
+      <button class="help" data-h="story">?</button>
+      <h3>O que os dados mostram</h3>
+      <p class="sub">Calculado sozinho a cada atualização.</p>
+      <div class="grid" id="stories" style="gap:16px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ACERTOU? ============ -->
+<section class="view" id="v-acertou">
+  <h2 class="vt">O mercado acertou?</h2>
+  <p class="vs">Escolha o indicador e com quanta antecedência a previsão foi feita. Erro = o que aconteceu − o que o mercado previa. Positivo quer dizer que veio <b>acima</b> do previsto.</p>
+  <div class="bar sticky"><div class="seg" id="segAcInd"></div><div class="seg" id="segAcH"><button data-h="24">2 anos antes</button><button data-h="12" class="on">1 ano antes</button><button data-h="6">6 meses antes</button></div></div>
+  <div class="grid g4" id="acKpis"></div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card span2" id="cardErro">
+      <button class="help" data-h="erro">?</button>
+      <h3 id="erroTit">Erro em cada ano</h3>
+      <p class="sub" id="erroSub"></p>
+      <div class="legend"><span><i class="sq" style="background:var(--s-real)"></i>Veio acima do previsto</span><span><i class="sq" style="background:var(--c-Selic)"></i>Veio abaixo do previsto</span></div>
+      <div class="chart"><canvas id="chErro"></canvas></div>
+    </div>
+    <div class="card" id="cardFunil">
+      <button class="help" data-h="funil">?</button>
+      <h3>Funil: como a previsão de um ano foi mudando</h3>
+      <p class="sub">Do primeiro palpite (2 anos antes) até dezembro. A faixa vai do banco mais otimista ao mais pessimista.</p>
+      <div class="bar"><select id="funAno"></select><span class="badge neu" id="funInfo"></span></div>
+      <div class="legend"><span><i style="background:var(--s-prev)"></i>Mediana do mercado</span><span><i class="sq" style="background:color-mix(in srgb,var(--s-prev) 22%,transparent)"></i>Mínimo a máximo</span><span><i style="background:var(--s-real)"></i>Aconteceu</span></div>
+      <div class="chart"><canvas id="chFunil"></canvas></div>
+    </div>
+    <div class="card" id="cardCurva">
+      <button class="help" data-h="curva">?</button>
+      <h3>Quanto mais perto, menos erra?</h3>
+      <p class="sub">Erro médio (sem sinal) conforme os meses que faltam para o fim do ano, somando todos os anos fechados.</p>
+      <div class="chart"><canvas id="chCurva"></canvas></div>
+      <p class="note" id="curvaNote"></p>
+    </div>
+    <div class="card span2">
+      <button class="help" data-h="tab_ac">?</button>
+      <h3>Ano a ano</h3>
+      <p class="sub">Previsões em três momentos e o resultado. O selo compara com a previsão escolhida lá em cima.</p>
+      <div class="tbox"><table class="t" id="tAc"></table></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TOP 5 ============ -->
+<section class="view" id="v-top5">
+  <h2 class="vt">Top 5 × Mercado</h2>
+  <p class="vs">O Banco Central faz um ranking das instituições que mais acertam. A previsão do "Top 5" é melhor que a da média do mercado? Comparação com a previsão feita em janeiro de cada ano.</p>
+  <div class="bar sticky"><div class="seg" id="segT5"></div></div>
+  <div class="warn" id="t5Warn"></div>
+  <div class="grid g3" id="t5Kpis"></div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card span2" id="cardT5">
+      <button class="help" data-h="t5">?</button>
+      <h3>Tamanho do erro: mercado × Top 5</h3>
+      <p class="sub">Quanto cada um errou (sem sinal) a previsão de janeiro. Barra menor = errou menos.</p>
+      <div class="legend"><span><i class="sq" style="background:var(--s-prev)"></i>Mercado (mediana)</span><span><i class="sq" style="background:var(--s-top5)"></i>Top 5</span></div>
+      <div class="chart"><canvas id="chT5"></canvas></div>
+    </div>
+    <div class="card span2">
+      <button class="help" data-h="t5tab">?</button>
+      <h3>Ano a ano</h3>
+      <div class="tbox"><table class="t" id="tT5"></table></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HOJE ============ -->
+<section class="view" id="v-hoje">
+  <h2 class="vt">Previsões de hoje</h2>
+  <p class="vs" id="hojeSub">O que o mercado espera agora para os próximos anos, e como isso mudou.</p>
+  <div class="bar sticky"><div class="seg" id="segHoje"></div></div>
+  <div class="grid g2">
+    <div class="card" id="cardLeque">
+      <button class="help" data-h="leque">?</button>
+      <h3>Leque de previsões</h3>
+      <p class="sub">Para cada ano: do banco mais otimista ao mais pessimista. O ponto é a mediana (o número do boletim Focus).</p>
+      <div class="chart"><canvas id="chLeque"></canvas></div>
+    </div>
+    <div class="card" id="cardEvo">
+      <button class="help" data-h="evo">?</button>
+      <h3>Como a previsão mudou, semana a semana</h3>
+      <p class="sub">Mediana do mercado para cada ano, semana a semana, nos últimos anos.</p>
+      <div class="legend" id="evoLeg"></div>
+      <div class="chart"><canvas id="chEvo"></canvas></div>
+    </div>
+    <div class="card span2" id="cardTodas">
+      <button class="help" data-h="todas">?</button>
+      <h3>Boletim completo: todos os indicadores</h3>
+      <p class="sub" id="todasSub"></p>
+      <div class="bar"><div class="seg" id="segTodas"></div></div>
+      <div class="tbox"><table class="t" id="tTodas"></table></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ INCERTEZA ============ -->
+<section class="view" id="v-incerteza">
+  <h2 class="vt">Termômetro de incerteza</h2>
+  <p class="vs">Quando os bancos concordam, a previsão é parecida entre eles. Quando ninguém sabe o que vem pela frente, as respostas se espalham. Aqui está essa dispersão para o ano seguinte, mês a mês, desde 2000.</p>
+  <div class="bar sticky"><div class="seg" id="segInc"></div><div class="seg" id="segIncM"><button data-m="dp" class="on">Desvio-padrão</button><button data-m="amp">Mínimo a máximo</button></div></div>
+  <div class="grid g3" id="incKpis"></div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card span2" id="cardInc">
+      <button class="help" data-h="inc">?</button>
+      <h3 id="incTit">Quanto os bancos discordam</h3>
+      <p class="sub" id="incSub"></p>
+      <div class="chart lg"><canvas id="chInc"></canvas></div>
+      <div class="grid g3" id="incPicos" style="margin-top:12px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ META ============ -->
+<section class="view" id="v-meta">
+  <h2 class="vt">O mercado acredita na meta de inflação?</h2>
+  <p class="vs">O Conselho Monetário Nacional define a meta e o Banco Central tem que persegui-la. Quando a inflação que o mercado espera fica longe da meta, é sinal de que ele não acredita que ela vai ser cumprida.</p>
+  <div class="grid g3" id="metaKpis"></div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card span2" id="cardMeta">
+      <button class="help" data-h="meta">?</button>
+      <h3>Inflação esperada para o ano seguinte × meta desse ano</h3>
+      <p class="sub">Linha: mediana do mercado, mês a mês, para o IPCA do ano seguinte. Faixa verde: meta com a tolerância.</p>
+      <div class="legend"><span><i style="background:var(--s-prev)"></i>Mercado espera</span><span><i style="background:var(--s-meta)"></i>Centro da meta</span><span><i class="sq" style="background:var(--s-band)"></i>Tolerância</span></div>
+      <div class="chart lg"><canvas id="chMeta"></canvas></div>
+    </div>
+    <div class="card span2" id="cardMetaAno">
+      <button class="help" data-h="metaano">?</button>
+      <h3>Ano a ano: meta, previsão de janeiro e o que aconteceu</h3>
+      <div class="legend"><span><i class="sq" style="background:var(--s-band)"></i>Tolerância da meta</span><span><i class="dot" style="background:var(--s-prev)"></i>Previsão de janeiro</span><span><i class="dot" style="background:var(--s-real)"></i>Aconteceu</span></div>
+      <div class="chart"><canvas id="chMetaAno"></canvas></div>
+      <p class="note">Desde 2025 a meta é contínua (3%, medida em 12 meses a qualquer momento). Aqui comparamos com o ano fechado, como antes.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ COPOM ============ -->
+<section class="view" id="v-copom">
+  <h2 class="vt">Selic, reunião a reunião</h2>
+  <p class="vs">O Copom se reúne 8 vezes por ano para decidir a Selic. O Focus também pergunta o que o mercado espera para cada reunião.</p>
+  <div class="grid g3" id="copKpis"></div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card span2" id="cardCaminho">
+      <button class="help" data-h="caminho">?</button>
+      <h3>O caminho que o mercado espera para a Selic</h3>
+      <p class="sub" id="caminhoSub"></p>
+      <div class="legend"><span><i class="dot" style="background:var(--c-Selic)"></i>Mediana</span><span><i class="sq" style="background:color-mix(in srgb,var(--c-Selic) 25%,transparent)"></i>Mínimo a máximo</span></div>
+      <div class="chart"><canvas id="chCaminho"></canvas></div>
+    </div>
+    <div class="card" id="cardAposta">
+      <button class="help" data-h="aposta">?</button>
+      <h3>Como a aposta para uma reunião mudou</h3>
+      <div class="bar"><select id="reuSel"></select><span class="badge neu" id="reuInfo"></span></div>
+      <div class="chart"><canvas id="chAposta"></canvas></div>
+    </div>
+    <div class="card" id="cardCopTab">
+      <button class="help" data-h="coptab">?</button>
+      <h3>A última aposta acertou a decisão?</h3>
+      <p class="sub">Mediana da última pesquisa antes de cada reunião × a Selic decidida.</p>
+      <div class="tbox" style="max-height:340px"><table class="t" id="tCop"></table></div>
+      <p class="note" id="copNote"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ JOGO ============ -->
+<section class="view" id="v-jogo">
+  <h2 class="vt">🎯 Você × o Mercado</h2>
+  <p class="vs">Você volta para janeiro de um ano sorteado, só com o que se sabia na época, e chuta o resultado do ano. Ganha quem chegar mais perto: você ou os ~100 bancos do Focus. São 5 rodadas.</p>
+  <div class="grid g3">
+    <div class="card span2" id="cardJogo">
+      <button class="help" data-h="jogo">?</button>
+      <div class="bar"><div class="seg" id="segJogo"></div><button class="btn o" id="jNovo">🔄 Novo jogo</button></div>
+      <div id="jPlay">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap">
+          <div><div style="color:var(--ink3);font-weight:600;font-size:13px">Rodada <span id="jRod">1</span> de 5 · você está em janeiro de</div><div class="game-year" id="jAno">2015</div></div>
+          <div class="dots" id="jDots"></div>
+        </div>
+        <div class="ctx" id="jCtx"></div>
+        <p style="margin:6px 0 2px;font-weight:700" id="jPerg"></p>
+        <div class="guess" id="jVal">5,0%</div>
+        <input type="range" id="jSl">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--ink3)" id="jLim"></div>
+        <div style="display:flex;gap:8px;justify-content:center;margin-top:14px"><button class="btn p" id="jOk">Cravar meu chute</button></div>
+        <div class="reveal" id="jRev"></div>
+      </div>
+      <div id="jFim" style="display:none;text-align:center;padding:10px 0"></div>
+    </div>
+    <div class="card">
+      <h3>Placar</h3>
+      <p class="sub">Vitória = chegou mais perto do resultado do que o mercado.</p>
+      <div class="score"><span id="jVoce">0<small>você</small></span><span id="jMerc">0<small>mercado</small></span></div>
+      <div class="callout" style="margin-top:16px" id="jDica">💡 Dica: o mercado costuma chutar perto da meta de inflação. Será que dá pra ganhar dele apostando que a realidade foge disso?</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SIMULAR ============ -->
+<section class="view" id="v-simular">
+  <h2 class="vt">E se eu tivesse planejado pelo Focus?</h2>
+  <p class="vs">Empresas usam a previsão do mercado para fazer orçamento: reajuste de preço, aumento de custo, compra em dólar. Aqui você vê quanto teria errado em reais.</p>
+  <div class="bar"><div class="seg" id="segSim"><button data-s="ipca" class="on">🛒 Reajuste pela inflação</button><button data-s="dolar">💵 Compra em dólar</button></div></div>
+  <div class="grid g3" id="simIpca">
+    <div class="card" id="cardSim">
+      <button class="help" data-h="sim">?</button>
+      <h3>Seu orçamento</h3>
+      <p class="sub">Todo janeiro você corrige o valor pela inflação que o mercado prevê para o ano.</p>
+      <div class="field">Valor inicial (R$)<input type="number" id="sVal" value="100000" min="1" step="100"></div>
+      <div class="grid g2" style="margin-top:10px;gap:10px">
+        <label class="field">De<select id="sIni"></select></label>
+        <label class="field">Até<select id="sFim"></select></label>
+      </div>
+      <div class="chips" style="margin-top:12px">
+        <button class="chip" data-ex="8,2015,2025">🥟 Pastel de R$ 8 em 2015</button>
+        <button class="chip" data-ex="2000,2019,2025">💼 Salário de R$ 2.000 em 2019</button>
+        <button class="chip" data-ex="1000000,2020,2022">🏭 Orçamento de R$ 1 mi (2020–22)</button>
+      </div>
+      <div class="callout" style="margin-top:14px" id="sRes"></div>
+    </div>
+    <div class="card span2">
+      <button class="help" data-h="sim2">?</button>
+      <h3>Planejado pelo Focus × necessário de verdade</h3>
+      <p class="sub">Linha verde-petróleo: valor corrigido pela previsão de janeiro. Laranja: valor corrigido pela inflação que aconteceu.</p>
+      <div class="legend"><span><i style="background:var(--s-prev)"></i>Planejado (Focus)</span><span><i style="background:var(--s-real)"></i>Necessário (IPCA real)</span></div>
+      <div class="chart"><canvas id="chSim"></canvas></div>
+      <div class="tbox" style="margin-top:12px;max-height:300px"><table class="t" id="tSim"></table></div>
+    </div>
+  </div>
+  <div class="grid g3" id="simDolar" style="display:none">
+    <div class="card">
+      <button class="help" data-h="simd">?</button>
+      <h3>Compra em dólar no fim do ano</h3>
+      <p class="sub">Em janeiro você orça uma compra (peças, adubo, máquina) usando o dólar que o mercado prevê para dezembro.</p>
+      <div class="field">Valor da compra (US$)<input type="number" id="dVal" value="100000" min="1" step="1000"></div>
+      <label class="field" style="margin-top:10px">Ano<select id="dAno"></select></label>
+      <div class="callout" style="margin-top:14px" id="dRes"></div>
+    </div>
+    <div class="card span2">
+      <button class="help" data-h="simd2">?</button>
+      <h3>Diferença entre o orçado e o pago, em reais</h3>
+      <p class="sub">Para cada ano, usando o valor escolhido. Positivo = pagou mais do que tinha orçado.</p>
+      <div class="legend"><span><i class="sq" style="background:var(--s-real)"></i>Gastou mais que o orçado</span><span><i class="sq" style="background:var(--c-Selic)"></i>Sobrou dinheiro</span></div>
+      <div class="chart"><canvas id="chSimD"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TABELA ============ -->
+<section class="view" id="v-tabela">
+  <h2 class="vt">Tabela</h2>
+  <p class="vs">Todas as previsões e resultados, ano a ano. Dá para baixar em CSV e abrir no Excel.</p>
+  <div class="card">
+    <div class="bar"><div class="seg" id="segTab"></div><button class="btn p" id="bCsv">⬇️ Baixar CSV (todos os indicadores)</button></div>
+    <div class="tbox"><table class="t" id="tTab"></table></div>
+  </div>
+</section>
+
+<!-- ============ SOBRE ============ -->
+<section class="view" id="v-sobre">
+  <h2 class="vt">Sobre a Bola de Cristal</h2>
+  <p class="vs">Projeto de portfólio feito com dados públicos e oficiais do Banco Central. Os dados se atualizam sozinhos toda segunda-feira, dia em que sai o boletim Focus, por um robô no GitHub.</p>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Fontes</h3>
+      <div class="src"><div class="ic">🔮</div><div><b>Pesquisa Focus — Banco Central</b><p>Sistema de Expectativas de Mercado: previsões de cerca de 140 instituições, coletadas todo dia útil e publicadas no boletim Focus de segunda-feira. Usamos a mediana, o mínimo, o máximo e o desvio-padrão. <a href="https://dadosabertos.bcb.gov.br" target="_blank" rel="noopener">dadosabertos.bcb.gov.br</a></p></div></div>
+      <div class="src"><div class="ic">🏆</div><div><b>Top 5 — Banco Central</b><p>Mediana das 5 instituições que mais acertaram no ranking do próprio BC (médio prazo; para a Selic, curto prazo).</p></div></div>
+      <div class="src"><div class="ic">💵</div><div><b>Dólar PTAX — Banco Central</b><p>Cotação oficial de venda. No mesmo critério do Focus: até 2020, o último dia útil do ano; de 2021 em diante, a média de dezembro.</p></div></div>
+      <div class="src"><div class="ic">📊</div><div><b>IPCA, Selic e PIB — Banco Central (SGS)</b><p>IPCA mensal (série 433, acumulado no ano), meta da Selic (432, valor no fim do ano) e PIB (7326, variação real anual). Os números vêm do IBGE e do Copom.</p></div></div>
+      <p class="note" id="fontesOk"></p>
+    </div>
+    <div class="card">
+      <h3>Como as contas são feitas</h3>
+      <ul class="lim">
+        <li><b>Previsão em cada momento:</b> a mediana da primeira pesquisa do mês. "1 ano antes" = janeiro do próprio ano; "2 anos antes" = janeiro do ano anterior; "6 meses antes" = julho.</li>
+        <li><b>Erro:</b> resultado − previsão. Em pontos percentuais (p.p.) para IPCA, Selic e PIB; em reais para o dólar.</li>
+        <li><b>Erro médio:</b> média do erro sem sinal (quanto errou, para qualquer lado). <b>Viés:</b> média com sinal (se costuma errar mais para um lado).</li>
+        <li><b>Na mosca:</b> erro de até 0,5 p.p. (ou até 3% no dólar).</li>
+        <li><b>Incerteza:</b> desvio-padrão das respostas para o ano seguinte, na primeira pesquisa de cada mês.</li>
+      </ul>
+      <h3 style="margin-top:14px">Limites dos dados</h3>
+      <ul class="lim">
+        <li>O Banco Central não divulga o nome de quem respondeu, então não dá para saber qual banco errou mais. A comparação possível é com o Top 5.</li>
+        <li>O IBGE revisa o PIB depois. Aqui vale o número mais recente, que pode ser diferente do que saiu na primeira divulgação.</li>
+        <li>O critério do dólar no Focus mudou em 2021 (de fim do ano para média de dezembro).</li>
+        <li>Errar não quer dizer incompetência: choques como a pandemia, guerras e secas não estão no radar de ninguém em janeiro.</li>
+      </ul>
+    </div>
+    <div class="card span2">
+      <h3>Quem fez</h3>
+      <p style="margin:6px 0 10px;color:var(--ink2)">Feito por <b>Marcelo Parreira</b>, de Iturama-MG. Trabalha numa usina de açúcar e etanol, vive de orçado × realizado e estuda dados em Python. Faz parte de uma série de projetos com dados do Banco Central — veja também a <a href="https://jmarcelogomesparreira-ship-it.github.io/lupa-dos-juros/" target="_blank" rel="noopener">Lupa dos Juros</a> (a Selic na ponta do crédito) e o <a href="https://jmarcelogomesparreira-ship-it.github.io/dolar-acucar-etanol/" target="_blank" rel="noopener">Câmbio Doce</a> (o dólar no açúcar e no etanol).</p>
+      <div class="bar"><a class="btn o" style="text-decoration:none" href="https://www.linkedin.com/in/marcelo-jos%C3%A9-gomes-parreira-101b352ab" target="_blank" rel="noopener">💼 LinkedIn</a><a class="btn o" style="text-decoration:none" href="https://github.com/jmarcelogomesparreira-ship-it/bola-de-cristal" target="_blank" rel="noopener">🐙 Código no GitHub</a><a class="btn o" style="text-decoration:none" href="https://jmarcelogomesparreira-ship-it.github.io/" target="_blank" rel="noopener">🗂️ Outros projetos</a></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>Bola de Cristal · dados: Banco Central (Focus, PTAX e SGS) · <span id="ftUpd"></span></footer>
+
+<nav class="bottom" id="bottom">
+  <button class="on" data-v="inicio"><span>🏠</span>Início</button>
+  <button data-v="acertou"><span>📉</span>Acertou?</button>
+  <button data-v="hoje"><span>🔮</span>Hoje</button>
+  <button data-v="jogo"><span>🎯</span>Jogo</button>
+  <button data-menu="1"><span>☰</span>Mais</button>
+</nav>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet menu" id="menu">
+  <button data-v="top5">🏆 Top 5 × Mercado</button>
+  <button data-v="incerteza">🌡️ Incerteza</button>
+  <button data-v="meta">🎯 Meta de inflação</button>
+  <button data-v="copom">🏦 Copom</button>
+  <button data-v="simular">🧮 Simular</button>
+  <button data-v="tabela">📋 Tabela</button>
+  <button data-v="sobre">ℹ️ Sobre</button>
+  <button data-act="ajuda">❓ Central de ajuda</button>
+  <button data-act="tour">🧭 Fazer o tour</button>
+  <button data-act="tv">📺 Modo TV</button>
+</div>
+
+<div class="sheet modal" id="ajuda">
+  <button class="ibtn x" data-close>✕</button>
+  <h3>Central de ajuda</h3>
+  <div class="seg hseg" id="segAj"><button class="on" data-a="duv">Dúvidas</button><button data-a="glo">Glossário</button></div>
+  <div id="aj-duv">
+    <details open><summary>O que é o boletim Focus?</summary><p>Um relatório que o Banco Central publica toda segunda-feira com a mediana das previsões de cerca de 140 bancos, corretoras e consultorias para inflação, juros, PIB, dólar e outros indicadores. É a "voz do mercado" mais acompanhada do Brasil.</p></details>
+    <details><summary>Por que usar a mediana e não a média?</summary><p>A mediana é o valor do meio: metade das instituições prevê acima e metade abaixo. Ela não é puxada por um ou dois chutes muito fora da curva. É o número que o próprio BC divulga.</p></details>
+    <details><summary>Se o mercado erra tanto, para que serve?</summary><p>Ninguém prevê o futuro. A previsão do Focus é o melhor resumo do que se sabia naquele momento. Ela erra feio quando acontece algo que ninguém esperava (pandemia, guerra, crise hídrica). O valor está em ver como a expectativa muda e o quanto ela é confiável para planejar.</p></details>
+    <details><summary>Qual banco errou mais?</summary><p>O Banco Central não divulga as respostas por nome. O que ele divulga é o grupo Top 5, as cinco que mais acertaram no seu ranking. A aba Top 5 compara esse grupo com o mercado.</p></details>
+    <details><summary>O que quer dizer "veio acima do previsto"?</summary><p>Que o resultado foi maior que a previsão. Para a inflação, isso é ruim (os preços subiram mais que o esperado). Para o PIB, é bom (a economia cresceu mais).</p></details>
+    <details><summary>Por que a Selic do Focus é do fim do ano?</summary><p>A pergunta anual do Focus para a Selic é o valor da meta no fim de cada ano. Para cada reunião do Copom existe uma pergunta separada (aba Copom).</p></details>
+    <details><summary>De onde vêm os dados e quando atualizam?</summary><p>Tudo do Banco Central: Focus e PTAX pela API Olinda, IPCA, Selic e PIB pela API SGS. Um robô no GitHub busca tudo toda segunda-feira.</p></details>
+    <details><summary>Posso usar esses dados?</summary><p>Sim. São dados públicos. Na aba Tabela dá para baixar tudo em CSV. Só cite o Banco Central como fonte.</p></details>
+  </div>
+  <div id="aj-glo" style="display:none">
+    <dl class="glo">
+      <dt>Focus</dt><dd>Pesquisa semanal de expectativas de mercado do Banco Central.</dd>
+      <dt>IPCA</dt><dd>Índice oficial de inflação do Brasil, calculado pelo IBGE.</dd>
+      <dt>Selic</dt><dd>Taxa básica de juros, definida pelo Copom. Serve de base para todos os juros da economia.</dd>
+      <dt>Copom</dt><dd>Comitê de Política Monetária do BC. Reúne-se 8 vezes por ano para decidir a Selic.</dd>
+      <dt>PIB</dt><dd>Soma de tudo que o país produz. A previsão é o crescimento em relação ao ano anterior.</dd>
+      <dt>PTAX</dt><dd>Taxa de câmbio oficial calculada pelo Banco Central todo dia útil.</dd>
+      <dt>Mediana</dt><dd>O valor do meio quando todas as previsões são colocadas em ordem.</dd>
+      <dt>Desvio-padrão</dt><dd>Mede o quanto as respostas se espalham. Quanto maior, mais os bancos discordam.</dd>
+      <dt>p.p.</dt><dd>Ponto percentual. De 4% para 6% são 2 p.p. (e não 2%).</dd>
+      <dt>Meta de inflação</dt><dd>Objetivo definido pelo Conselho Monetário Nacional. Hoje é 3%, com tolerância de 1,5 p.p. para cima ou para baixo.</dd>
+      <dt>Top 5</dt><dd>As cinco instituições que mais acertaram as previsões no ranking do BC.</dd>
+      <dt>Viés</dt><dd>Tendência de errar sempre para o mesmo lado.</dd>
+      <dt>Horizonte</dt><dd>Com quanta antecedência a previsão foi feita.</dd>
+    </dl>
+  </div>
+</div>
+
+<div class="pop" id="pop"></div>
+<div class="tvbar"><span id="tvLab">Modo TV</span><button id="tvSair">Sair</button></div>
+
+<script>
+"use strict";
+const D = window.DADOS;
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const nf = (v,d=2) => v==null||isNaN(v) ? "–" : v.toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const brl = (v,d=0) => v==null||isNaN(v) ? "–" : "R$ " + nf(v,d);
+const MESES = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+const ml = m => MESES[+m.slice(5,7)-1] + "/" + m.slice(2,4);
+const mlong = m => MESES[+m.slice(5,7)-1] + "/" + m.slice(0,4);
+const dbr = s => s ? s.slice(8,10)+"/"+s.slice(5,7)+"/"+s.slice(0,4) : "–";
+const dcur = s => s.slice(8,10)+"/"+s.slice(5,7);
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const alpha = (c,a) => `color-mix(in srgb, ${c} ${Math.round(a*100)}%, transparent)`;
+
+/* ---------------- base ---------------- */
+const KS = ["IPCA","Selic","PIB","Cambio"];
+const NOME = {IPCA:"IPCA",Selic:"Selic",PIB:"PIB",Cambio:"Dólar"};
+const LONGO = {IPCA:"a inflação (IPCA)",Selic:"a Selic no fim do ano",PIB:"o crescimento do PIB",Cambio:"o dólar no fim do ano"};
+const ICO = {IPCA:"🛒",Selic:"🏦",PIB:"🏭",Cambio:"💵"};
+const ULT = D.ultima_pesquisa, ANO = +ULT.slice(0,4);
+const isR = k => k==="Cambio";
+const fv = (k,v,d=2) => v==null||isNaN(v) ? "–" : isR(k) ? "R$ "+nf(v,d) : nf(v,d)+"%";
+const fe = (k,v,d=2) => v==null||isNaN(v) ? "–" : (v>0?"+":v<0?"−":"")+(isR(k) ? "R$ "+nf(Math.abs(v),d) : nf(Math.abs(v),d)+" p.p.");
+const fa = (k,v,d=2) => v==null||isNaN(v) ? "–" : isR(k) ? "R$ "+nf(Math.abs(v),d) : nf(Math.abs(v),d)+" p.p.";
+const REAL = (k,y) => { const v = D.real[k]?.[String(y)]; return v==null ? null : v; };
+const IDX = {};   // IDX[k][ref] = Map(ym -> row)
+KS.forEach(k => { IDX[k] = {}; for (const ref in D.mensal[k]) IDX[k][ref] = new Map(D.mensal[k][ref].map(r => [r[0], r])); });
+const prevRow = (k,ref,ym) => IDX[k][String(ref)]?.get(ym) || null;
+const prev = (k,ref,ym) => prevRow(k,ref,ym)?.[1] ?? null;
+const HZ = {24:{lab:"2 anos antes", ym:y=>`${y-1}-01`, curto:"jan do ano anterior"}, 12:{lab:"1 ano antes", ym:y=>`${y}-01`, curto:"janeiro"}, 6:{lab:"6 meses antes", ym:y=>`${y}-07`, curto:"julho"}};
+const ANOS_F = []; for (let y=2002; y<ANO; y++) ANOS_F.push(y);
+const fechados = k => ANOS_F.filter(y => REAL(k,y)!=null && prev(k,y,HZ[12].ym(y))!=null);
+const tol = k => isR(k) ? null : 0.5;
+const naMosca = (k,y,e) => isR(k) ? Math.abs(e)/REAL(k,y) <= 0.03 : Math.abs(e) <= 0.5;
+const semAtual = (k,ref) => { const s = D.semanal[k]?.[String(ref)]; return s && s.length ? s[s.length-1] : null; };
+const mean = a => a.length ? a.reduce((s,x)=>s+x,0)/a.length : null;
+function erros(k,h){ return fechados(k).map(y => { const p = prev(k,y,HZ[h].ym(y)); const r = REAL(k,y); return p==null ? null : {y, p, r, e: r-p}; }).filter(Boolean); }
+
+const FATOS = {2002:"Eleição presidencial e disparada do dólar",2003:"Juros altos para segurar a inflação de 2002",2008:"Crise financeira mundial (quebra do Lehman Brothers)",2009:"Recessão mundial; Brasil corta juros",2010:"Recuperação forte depois da crise",2013:"Protestos de junho; início da alta de juros",2015:"Recessão, crise fiscal e alta da energia elétrica",2016:"Recessão e impeachment",2017:"Inflação despenca com supersafra de alimentos",2018:"Greve dos caminhoneiros",2020:"Pandemia de covid-19",2021:"Reabertura, crise hídrica e alta dos combustíveis",2022:"Guerra na Ucrânia e corte de impostos sobre combustíveis",2023:"Inflação cede; Selic começa a cair",2024:"Enchentes no RS e alta do dólar no fim do ano",2025:"Selic chega a 15% e o dólar recua"};
+
+/* ---------------- Chart.js ---------------- */
+const charts = {};
+function baseOpts(extra={}){
+  const ink2=css("--ink2"), grid=css("--grid");
+  return Object.assign({
+    responsive:true, maintainAspectRatio:false, animation:(window.SEM_ANIM?false:{duration:350}),
+    interaction:{mode:"index",intersect:false},
+    plugins:{legend:{display:false},
+      tooltip:{backgroundColor:css("--ink"),titleColor:css("--bg"),bodyColor:css("--bg"),padding:10,cornerRadius:10,boxPadding:4,usePointStyle:true}},
+    scales:{x:{grid:{display:false},ticks:{color:ink2,maxRotation:0,autoSkipPadding:14,font:{size:11.5}},border:{color:grid}},
+            y:{grid:{color:grid},ticks:{color:ink2,font:{size:11.5}},border:{display:false}}}
+  }, extra);
+}
+function mk(id, cfg){ if (charts[id]) charts[id].destroy(); const el=document.getElementById(id); if(!el) return; charts[id]=new Chart(el, cfg); return charts[id]; }
+const line = (label,data,color,extra={}) => Object.assign({type:"line",label,data,borderColor:color,backgroundColor:color,borderWidth:2,pointRadius:0,pointHoverRadius:5,pointHoverBorderWidth:2,pointHoverBorderColor:css("--card"),tension:.25,spanGaps:true},extra);
+function spark(id, vals, color){
+  mk(id,{type:"line",data:{labels:vals.map((_,i)=>i),datasets:[line("",vals,color,{fill:{target:"origin"},backgroundColor:alpha(color,.14),pointHoverRadius:0})]},
+    options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false},tooltip:{enabled:false}},scales:{x:{display:false},y:{display:false,grace:"10%"}},elements:{line:{borderWidth:2}}}});
+}
+const yTick = k => ({callback:v => isR(k) ? "R$ "+nf(v,2) : nf(v,1)+"%"});
+const eTick = k => ({callback:v => (v>0?"+":"")+(isR(k) ? nf(v,2) : nf(v,1)+" p.p.")});
+
+/* segmentos de indicador */
+function segInd(id, cb, def="IPCA", desabilitar=[]){
+  const el=$("#"+id); el.innerHTML = KS.map(k=>`<button data-k="${k}" ${k===def?'class="on"':""} ${desabilitar.includes(k)?"disabled":""}>${ICO[k]} ${NOME[k]}</button>`).join("");
+  segBind(id, d=>cb(d.k));
+}
+function segBind(id,cb){ $$("#"+id+" button").forEach(b=>b.onclick=()=>{ if(b.disabled) return; $$("#"+id+" button").forEach(x=>x.classList.toggle("on",x===b)); cb(b.dataset);}); }
+
+/* ---------------- INÍCIO ---------------- */
+let plK = "IPCA";
+function renderInicio(){
+  $("#heroUpd").textContent = "● última pesquisa Focus: " + dbr(ULT);
+  $("#kpis").innerHTML = KS.map(k => {
+    const s = D.semanal[k]?.[String(ANO)] || [];
+    const now = s[s.length-1]?.[1], jan = prev(k,ANO,`${ANO}-01`);
+    const s4 = s.length>4 ? s[s.length-5][1] : null;
+    const nx = semAtual(k,ANO+1)?.[1];
+    const d4 = now!=null&&s4!=null ? now-s4 : null;
+    const dj = now!=null&&jan!=null ? now-jan : null;
+    const lab = {IPCA:`IPCA de ${ANO}`,Selic:`Selic no fim de ${ANO}`,PIB:`PIB de ${ANO}`,Cambio:`Dólar no fim de ${ANO}`}[k];
+    return `<div class="card kpi"><button class="help" data-h="k_${k}">?</button><div class="lab">${ICO[k]} ${lab}</div><div class="val">${fv(k,now)}</div>
+      <div class="var">em janeiro: ${fv(k,jan)} <span class="${dj>0?"up":dj<0?"dn":""}">(${fe(k,dj)})</span></div>
+      <div class="spk"><canvas id="sp${k}"></canvas></div><div class="when">4 semanas: ${fe(k,d4)} · ${ANO+1}: ${fv(k,nx)}</div></div>`;
+  }).join("");
+  KS.forEach(k => spark("sp"+k, (D.semanal[k]?.[String(ANO)]||[]).filter(r=>r[0]>=`${ANO}-01-01`).map(r=>r[1]), css("--c-"+k)));
+  renderPlacar(); renderStories();
+}
+function renderPlacar(){
+  const k = plK, anos = ANOS_F.concat([ANO]);
+  const p = anos.map(y => prev(k,y,`${y}-01`));
+  const r = anos.map(y => REAL(k,y));
+  const cur = semAtual(k,ANO)?.[1];
+  mk("chPlacar",{type:"bar",data:{labels:anos.map(String),datasets:[
+      {type:"line",label:"Aconteceu",data:r,borderColor:"transparent",backgroundColor:css("--s-real"),pointRadius:5,pointHoverRadius:7,showLine:false,order:0},
+      {type:"line",label:`${ANO}: previsão atual`,data:anos.map(y=>y===ANO?cur:null),borderColor:"transparent",backgroundColor:css("--ink3"),pointStyle:"rectRot",pointRadius:6,showLine:false,order:0},
+      {label:"Previsão de janeiro",data:p,backgroundColor:anos.map(y=>y===ANO?css("--line"):alpha(css("--s-prev"),.75)),borderRadius:5,order:1}]},
+    options:baseOpts({scales:{x:{grid:{display:false},ticks:{color:css("--ink2"),autoSkipPadding:6,font:{size:11}}},y:{grid:{color:css("--grid")},ticks:Object.assign({color:css("--ink2")},yTick(k)),beginAtZero:!isR(k)&&k!=="PIB"}},
+      plugins:{legend:{display:false},tooltip:Object.assign(baseOpts().plugins.tooltip,{callbacks:{label:c=>`${c.dataset.label}: ${fv(k,c.raw)}`,
+        afterBody:it=>{const y=+it[0].label; const e=REAL(k,y)!=null&&prev(k,y,`${y}-01`)!=null?REAL(k,y)-prev(k,y,`${y}-01`):null; return e!=null?[`Erro: ${fe(k,e)}`]:[];}}})}})});
+}
+function renderStories(){
+  const st = [];
+  const e = erros("IPCA",12);
+  const acima = e.filter(x=>x.e>0).length;
+  const pior = e.slice().sort((a,b)=>Math.abs(b.e)-Math.abs(a.e))[0];
+  st.push(["📈",`A inflação veio acima do previsto em ${acima} de ${e.length} anos`,`Comparando a previsão de janeiro com o IPCA fechado, de ${e[0].y} a ${e[e.length-1].y}. Erro médio: ${fa("IPCA",mean(e.map(x=>Math.abs(x.e))))}.`]);
+  if (pior) st.push(["💥",`O maior erro foi em ${pior.y}`,`Em janeiro o mercado previa IPCA de ${fv("IPCA",pior.p)}; veio ${fv("IPCA",pior.r)}. ${FATOS[pior.y]?FATOS[pior.y]+".":""}`]);
+  const jan = prev("IPCA",ANO,`${ANO}-01`), now = semAtual("IPCA",ANO)?.[1];
+  const sJ = prev("Selic",ANO,`${ANO}-01`), sN = semAtual("Selic",ANO)?.[1];
+  if (jan!=null && now!=null) st.push(["🔮",`${ANO}: a previsão do IPCA foi de ${fv("IPCA",jan)} para ${fv("IPCA",now)}`,`E a da Selic no fim do ano, de ${fv("Selic",sJ)} para ${fv("Selic",sN)}. Mais um ano em que a realidade puxou a previsão para cima.`.replace("Mais um ano em que a realidade puxou a previsão para cima.", now>jan?"Mais um ano em que a inflação puxou a previsão para cima.":"Desta vez a inflação está vindo abaixo do esperado.")]);
+  const pb = erros("PIB",12); const pbAc = pb.filter(x=>x.y>=2021);
+  if (pbAc.length) st.push(["🏭",`PIB: o mercado subestimou ${pbAc.filter(x=>x.e>0).length} dos últimos ${pbAc.length} anos`,`De 2021 a ${pbAc[pbAc.length-1].y}, a economia cresceu, em média, ${fa("PIB",mean(pbAc.map(x=>x.e)))} a mais do que o previsto em janeiro.`]);
+  $("#stories").innerHTML = st.slice(0,4).map(([n,t,p])=>`<div class="story"><div class="n">${n}</div><div><b>${t}</b><p>${p}</p></div></div>`).join("");
+}
+
+/* ---------------- ACERTOU ---------------- */
+let acK="IPCA", acH=12, funY=null;
+function renderAcertou(){
+  const k=acK, h=acH, E=erros(k,h);
+  const abs = E.map(x=>Math.abs(x.e)), vies = mean(E.map(x=>x.e));
+  const pior = E.slice().sort((a,b)=>Math.abs(b.e)-Math.abs(a.e))[0];
+  const mosca = E.filter(x=>naMosca(k,x.y,x.e)).length;
+  const acima = E.filter(x=>x.e>0).length;
+  $("#acKpis").innerHTML = [
+    ["ac_mae","📏 Erro médio",fa(k,mean(abs)),`previsão feita ${HZ[h].lab.toLowerCase()}`],
+    ["ac_vies","🧭 Viés",fe(k,vies),Math.abs(vies)<(isR(k)?0.05:0.15)?"sem tendência clara":vies>0?"costuma vir acima do previsto":"costuma vir abaixo do previsto"],
+    ["ac_mosca","🎯 Na mosca",`${mosca} de ${E.length}`,`anos com erro de até ${isR(k)?"3%":"0,5 p.p."}`],
+    ["ac_pior","💥 Maior erro",pior?String(pior.y):"–",pior?`previa ${fv(k,pior.p)}, veio ${fv(k,pior.r)}`:""]
+  ].map(([h_,l,v,s])=>`<div class="card kpi mini"><button class="help" data-h="${h_}">?</button><div class="lab">${l}</div><div class="val">${v}</div><div class="var">${s}</div></div>`).join("");
+  $("#erroTit").textContent = `Erro em cada ano — ${NOME[k]}, previsão feita ${HZ[h].lab.toLowerCase()}`;
+  $("#erroSub").textContent = `Veio acima do previsto em ${acima} de ${E.length} anos.` + (isR(k)?" Dólar em reais por dólar.":"");
+  mk("chErro",{type:"bar",data:{labels:E.map(x=>String(x.y)),datasets:[{label:"Erro",data:E.map(x=>x.e),backgroundColor:E.map(x=>x.e>0?css("--s-real"):css("--c-Selic")),borderRadius:5}]},
+    options:baseOpts({scales:{x:{grid:{display:false},ticks:{color:css("--ink2"),autoSkipPadding:6,font:{size:11}}},y:{grid:{color:css("--grid")},ticks:Object.assign({color:css("--ink2")},eTick(k))}},
+      plugins:{legend:{display:false},tooltip:Object.assign(baseOpts().plugins.tooltip,{callbacks:{label:c=>{const x=E[c.dataIndex];return [`Previsto: ${fv(k,x.p)}`,`Aconteceu: ${fv(k,x.r)}`,`Erro: ${fe(k,x.e)}`];},afterBody:it=>FATOS[E[it[0].dataIndex].y]?["📌 "+FATOS[E[it[0].dataIndex].y]]:[]}})},
+      onClick:(ev,el)=>{ if(el.length){ funY=E[el[0].index].y; $("#funAno").value=funY; renderFunil(); $("#cardFunil").scrollIntoView({behavior:"smooth",block:"center"}); } }})});
+  // seletor do funil
+  const anosF = Object.keys(D.mensal[k]).map(Number).filter(y=>y>=2002 && y<=ANO+1).sort((a,b)=>b-a);
+  if (funY==null || !anosF.includes(funY)) funY = pior ? pior.y : ANO;
+  $("#funAno").innerHTML = anosF.map(y=>`<option value="${y}">${y}${y>=ANO?" (em andamento)":""}${FATOS[y]?" · "+FATOS[y]:""}</option>`).join("");
+  $("#funAno").value = funY;
+  renderFunil(); renderCurva(); renderTabAc();
+}
+function renderFunil(){
+  const k=acK, y=funY, L=(D.mensal[k][String(y)]||[]).filter(r=>r[0]>=`${y-1}-01` && r[0]<=`${y}-12`);
+  const r=REAL(k,y);
+  $("#funInfo").textContent = r!=null ? `aconteceu: ${fv(k,r)}` : `previsão atual: ${fv(k,semAtual(k,y)?.[1]??L[L.length-1]?.[1])}`;
+  const c=css("--s-prev");
+  mk("chFunil",{data:{labels:L.map(x=>ml(x[0])),datasets:[
+    line("Máximo",L.map(x=>x[3]),"transparent",{fill:false,pointHoverRadius:0}),
+    line("Mínimo",L.map(x=>x[2]),"transparent",{fill:"-1",backgroundColor:alpha(c,.18),pointHoverRadius:0}),
+    line("Mediana",L.map(x=>x[1]),c,{borderWidth:2.5}),
+    line("Aconteceu",L.map(()=>r),css("--s-real"),{borderDash:[6,4],pointHoverRadius:0})]},
+    options:baseOpts({scales:{x:{grid:{display:false},ticks:{color:css("--ink2"),autoSkipPadding:10,font:{size:11}}},y:{grid:{color:css("--grid")},ticks:Object.assign({color:css("--ink2")},yTick(k))}},
+      plugins:{legend:{display:false},tooltip:Object.assign(baseOpts().plugins.tooltip,{filter:i=>i.raw!=null,callbacks:{label:c_=>`${c_.dataset.label}: ${fv(k,c_.raw)}`}})}})});
+}
+function renderCurva(){
+  const k=acK, F=fechados(k), pts=[];
+  for (let m=24; m>=1; m--){
+    const errs=[]; F.forEach(y=>{ const dt=new Date(y,11-(m-1),1); const ym=dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0"); const p=prev(k,y,ym); if(p!=null) errs.push(Math.abs(REAL(k,y)-p)); });
+    pts.push(errs.length?mean(errs):null);
+  }
+  mk("chCurva",{type:"line",data:{labels:Array.from({length:24},(_,i)=>String(24-i)),datasets:[line("Erro médio",pts,css("--c-"+k),{fill:{target:"origin"},backgroundColor:alpha(css("--c-"+k),.12),borderWidth:2.5})]},
+    options:baseOpts({scales:{x:{title:{display:true,text:"meses que faltam para acabar o ano",color:css("--ink3"),font:{size:11.5}},grid:{display:false},ticks:{color:css("--ink2"),autoSkipPadding:8}},y:{beginAtZero:true,grid:{color:css("--grid")},ticks:{color:css("--ink2"),callback:v=>isR(k)?"R$ "+nf(v,2):nf(v,1)+" p.p."}}},
+      plugins:{legend:{display:false},tooltip:Object.assign(baseOpts().plugins.tooltip,{callbacks:{title:it=>`Faltando ${it[0].label} meses`,label:c=>`Erro médio: ${fa(k,c.raw)}`}})}})});
+  const a=pts[0], b=pts[11], c=pts[23];
+  $("#curvaNote").textContent = a!=null&&c!=null ? `Com 2 anos de antecedência, o erro médio é ${fa(k,a)}; em janeiro do próprio ano, ${fa(k,b)}; em dezembro, ${fa(k,c)}.` : "";
+}
+function renderTabAc(){
+  const k=acK, anos=Object.keys(D.mensal[k]).map(Number).filter(y=>y>=2002&&y<=ANO).sort((a,b)=>b-a);
+  let h=`<tr><th>Ano</th><th>2 anos antes</th><th>1 ano antes</th><th>6 meses antes</th><th>Aconteceu</th><th>Erro</th><th>Resultado</th></tr>`;
+  anos.forEach(y=>{ const r=REAL(k,y); const p=prev(k,y,HZ[acH].ym(y)); const e=r!=null&&p!=null?r-p:null;
+    const badge = r==null ? `<span class="badge neu">em andamento</span>` : e==null ? "" : naMosca(k,y,e) ? `<span class="badge good">🎯 na mosca</span>` : e>0 ? `<span class="badge bad">▲ veio acima</span>` : `<span class="badge neu">▼ veio abaixo</span>`;
+    h+=`<tr><td><b>${y}</b>${FATOS[y]?` <span style="color:var(--ink3);font-size:12px">· ${FATOS[y]}</span>`:""}</td><td>${fv(k,prev(k,y,HZ[24].ym(y)))}</td><td>${fv(k,prev(k,y,HZ[12].ym(y)))}</td><td>${fv(k,prev(k,y,HZ[6].ym(y)))}</td><td><b>${fv(k,r)}</b></td><td>${fe(k,e)}</td><td>${badge}</td></tr>`; });
+  $("#tAc").innerHTML=h;
+}
+
+/* ---------------- TOP 5 ---------------- */
+let t5K="IPCA";
+const t5 = (k,ref,ym) => { const L=D.top5[k]?.[String(ref)]; if(!L) return null; const r=L.find(x=>x[0]===ym); return r?r[1]:null; };
+function renderTop5(){
+  const k=t5K;
+  const rows = fechados(k).map(y=>{ const m=prev(k,y,`${y}-01`), t=t5(k,y,`${y}-01`), r=REAL(k,y); return t==null?null:{y,m,t,r,em:Math.abs(r-m),et:Math.abs(r-t)}; }).filter(Boolean);
+  const w=$("#t5Warn");
+  if (!rows.length){ w.style.display="block"; w.textContent = `O Top 5 de ${NOME[k]} só aparece nos dados a partir de ${Object.keys(D.top5[k]||{}).sort()[0]||"—"}, então ainda não há anos fechados para comparar.`; }
+  else w.style.display="none";
+  const vT=rows.filter(x=>x.et<x.em-1e-9).length, vM=rows.filter(x=>x.em<x.et-1e-9).length, emp=rows.length-vT-vM;
+  $("#t5Kpis").innerHTML = rows.length ? [
+    ["t5_v","🏆 Top 5 errou menos",`${vT} de ${rows.length}`,`anos (mercado errou menos em ${vM}${emp?`, ${emp} empate${emp>1?"s":""}`:""})`],
+    ["t5_m","📏 Erro médio do mercado",fa(k,mean(rows.map(x=>x.em))),"previsão de janeiro"],
+    ["t5_t","📏 Erro médio do Top 5",fa(k,mean(rows.map(x=>x.et))),mean(rows.map(x=>x.et))<mean(rows.map(x=>x.em))?`${nf((1-mean(rows.map(x=>x.et))/mean(rows.map(x=>x.em)))*100,0)}% menor que o do mercado`:"maior que o do mercado"]
+  ].map(([h_,l,v,s])=>`<div class="card kpi mini"><button class="help" data-h="${h_}">?</button><div class="lab">${l}</div><div class="val">${v}</div><div class="var">${s}</div></div>`).join("") : "";
+  mk("chT5",{type:"bar",data:{labels:rows.map(x=>String(x.y)),datasets:[
+    {label:"Mercado",data:rows.map(x=>x.em),backgroundColor:alpha(css("--s-prev"),.8),borderRadius:4},
+    {label:"Top 5",data:rows.map(x=>x.et),backgroundColor:css("--s-top5"),borderRadius:4}]},
+    options:baseOpts({scales:{x:{grid:{display:false},ticks:{color:css("--ink2"),autoSkipPadding:6,font:{size:11}}},y:{beginAtZero:true,grid:{color:css("--grid")},ticks:{color:css("--ink2"),callback:v=>isR(k)?"R$ "+nf(v,2):nf(v,1)+" p.p."}}},
+      plugins:{legend:{display:false},tooltip:Object.assign(baseOpts().plugins.tooltip,{callbacks:{label:c=>`${c.dataset.label} errou ${fa(k,c.raw)}`,afterBody:it=>{const x=rows[it[0].dataIndex];return [`Aconteceu: ${fv(k,x.r)}`,`Mercado previa ${fv(k,x.m)} · Top 5 previa ${fv(k,x.t)}`];}}})}})});
+  let h=`<tr><th>Ano</th><th>Mercado previa</th><th>Top 5 previa</th><th>Aconteceu</th><th>Erro do mercado</th><th>Erro do Top 5</th><th>Quem chegou mais perto</th></tr>`;
+  rows.slice().reverse().forEach(x=>{ h+=`<tr><td><b>${x.y}</b></td><td>${fv(k,x.m)}</td><td>${fv(k,x.t)}</td><td><b>${fv(k,x.r)}</b></td><td>${fa(k,x.em)}</td><td>${fa(k,x.et)}</td><td>${x.et<x.em-1e-9?'<span class="badge good">🏆 Top 5</span>':x.em<x.et-1e-9?'<span class="badge neu">Mercado</span>':'<span class="badge neu">empate</span>'}</td></tr>`; });
+  $("#tT5").innerHTML=h;
+}
+
+/* ---------------- HOJE ---------------- */
+let hjK="IPCA", tdRef=ANO+1;
+function renderHoje(){
+  const k=hjK, A=D.agora, nome=D.ind[k].focus, row=A.tabela[nome]||{};
+  $("#hojeSub").textContent = `Pesquisa de ${dbr(A.data)}, comparada com ${dbr(A.data_antes)} (4 semanas antes).`;
+  const refs=Object.keys(row).sort();
+  const cl=css("--c-"+k);
+  mk("chLeque",{type:"bar",data:{labels:refs,datasets:[
+    {type:"line",label:"Mediana",data:refs.map(r=>row[r][0]),borderColor:css("--ink"),backgroundColor:css("--card"),borderWidth:2,pointRadius:6,pointBorderWidth:3,pointBorderColor:cl,showLine:true,tension:.2,order:0},
+    {label:"Mínimo a máximo",data:refs.map(r=>[row[r][2],row[r][3]]),backgroundColor:alpha(cl,.28),borderColor:cl,borderWidth:1,borderRadius:8,barPercentage:.45,order:1}]},
+    options:baseOpts({scales:{x:{grid:{display:false},ticks:{color:css("--ink2")}},y:{beginAtZero:false,grace:"8%",grid:{color:css("--grid")},ticks:Object.assign({color:css("--ink2")},yTick(k))}},
+      plugins:{legend:{display:false},tooltip:Object.assign(baseOpts().plugins.tooltip,{callbacks:{label:c=>c.dataset.type==="line"?`Mediana: ${fv(k,c.raw)}`:`De ${fv(k,c.raw[0])} a ${fv(k,c.raw[1])}`,afterBody:it=>[`${row[it[0].label][4]} instituições responderam`]}})}})});
+  const ys=[ANO,ANO+1,ANO+2], cols=[cl,css("--ink2"),css("--ink3")];
+  const datas=[...new Set(ys.flatMap(y=>(D.semanal[k]?.[String(y)]||[]).map(r=>r[0])))].sort();
+  $("#evoLeg").innerHTML = ys.map((y,i)=>`<span><i style="background:${cols[i]}"></i>Para ${y}</span>`).join("");
+  mk("chEvo",{type:"line",data:{labels:datas.map(d=>dbr(d).slice(0,5)+"/"+d.slice(2,4)),datasets:ys.map((y,i)=>{const m=new Map((D.semanal[k]?.[String(y)]||[]).map(r=>[r[0],r[1]])); return line(`Para ${y}`,datas.map(d=>m.get(d)??null),cols[i],{borderWidth:i?2:2.8,borderDash:i===2?[5,4]:[]});})},
+    options:baseOpts({scales:{x:{grid:{display:false},ticks:{color:css("--ink2"),autoSkipPadding:18,font:{size:11}}},y:{grid:{color:css("--grid")},ticks:Object.assign({color:css("--ink2")},yTick(k))}},
+      plugins:{legend:{display:false},tooltip:Object.assign(baseOpts().plugins.tooltip,{filter:i=>i.raw!=null,callbacks:{label:c=>`${c.dataset.label}: ${fv(k,c.raw)}`}})}})});
+  renderTodas();
+}
+function unidade(n){ if(/Câmbio/.test(n)) return "R$/US$"; if(/Balança|Conta corrente|Investimento direto/.test(n)) return "US$ bi"; if(/Dívida|Resultado/.test(n)) return "% do PIB"; return "%"; }
+function renderTodas(){
+  const A=D.agora, ref=String(tdRef);
+  $("#todasSub").textContent = `Mediana de ${dbr(A.data)} para ${ref}, e quanto mudou em 4 semanas. ${Object.keys(A.tabela).length} indicadores.`;
+  let h=`<tr><th>Indicador</th><th>Unidade</th><th>Mediana</th><th>4 semanas antes</th><th>Mudou</th><th>Mínimo</th><th>Máximo</th><th>Respostas</th></tr>`;
+  Object.entries(A.tabela).forEach(([n,r])=>{ const v=r[ref]; if(!v) return; const d=v[1]!=null?v[0]-v[1]:null;
+    h+=`<tr><td>${n}</td><td style="color:var(--ink3)">${unidade(n)}</td><td><b>${nf(v[0],2)}</b></td><td>${nf(v[1],2)}</td><td class="${d>0.004?"up":d<-0.004?"dn":""}">${d==null?"–":(d>0.004?"▲ ":d<-0.004?"▼ ":"")+(d>0?"+":"")+nf(d,2)}</td><td>${nf(v[2],2)}</td><td>${nf(v[3],2)}</td><td>${v[4]}</td></tr>`; });
+  $("#tTodas").innerHTML=h;
+}
+
+/* ---------------- INCERTEZA ---------------- */
+let icK="IPCA", icM="dp";
+function renderIncerteza(){
+  const k=icK, L=D.incerteza[k]||[];
+  const v = L.map(r=> icM==="dp" ? r[1] : (r[3]-r[2]));
+  const fmt = x => isR(k) ? "R$ "+nf(x,2) : nf(x,2)+" p.p.";
+  const atual=v[v.length-1], med=mean(v.filter(x=>x!=null)), pct=v.filter(x=>x<=atual).length/v.length*100;
+  const cl=css("--c-"+k);
+  $("#incTit").textContent = `Quanto os bancos discordam sobre ${LONGO[k]} do ano seguinte`;
+  $("#incSub").textContent = icM==="dp" ? "Desvio-padrão das respostas. Quanto mais alto, mais espalhadas as previsões." : "Distância entre a previsão mais alta e a mais baixa. Sensível a um único chute fora da curva.";
+  // picos (um por ano, os 3 maiores)
+  const porAno={}; L.forEach((r,i)=>{ const y=r[0].slice(0,4); if(!porAno[y]||v[i]>porAno[y].v) porAno[y]={ym:r[0],v:v[i],i}; });
+  const picos=Object.values(porAno).sort((a,b)=>b.v-a.v).slice(0,3);
+  $("#incKpis").innerHTML = [
+    ["inc_hoje","🌡️ Incerteza hoje",fmt(atual),`${mlong(L[L.length-1][0])} · previsão para ${+L[L.length-1][0].slice(0,4)+1}`],
+    ["inc_med","📊 Média desde 2000",fmt(med),atual>med?`hoje está ${nf((atual/med-1)*100,0)}% acima da média`:`hoje está ${nf((1-atual/med)*100,0)}% abaixo da média`],
+    ["inc_pct","📍 Posição na história",`${nf(pct,0)}%`,`dos meses tiveram incerteza igual ou menor que a de hoje`]
+  ].map(([h_,l,val,s])=>`<div class="card kpi mini"><button class="help" data-h="${h_}">?</button><div class="lab">${l}</div><div class="val">${val}</div><div class="var">${s}</div></div>`).join("");
+  mk("chInc",{type:"line",data:{labels:L.map(r=>ml(r[0])),datasets:[
+    line("Picos",v.map((x,i)=>picos.some(p=>p.i===i)?x:null),css("--s-real"),{showLine:false,pointRadius:7,pointHoverRadius:8,pointBorderColor:css("--card"),pointBorderWidth:2}),
+    line(icM==="dp"?"Desvio-padrão":"Mínimo a máximo",v,cl,{fill:{target:"origin"},backgroundColor:alpha(cl,.15),tension:.2,borderWidth:2})]},
+    options:baseOpts({scales:{x:{grid:{display:false},ticks:{color:css("--ink2"),autoSkipPadding:24,font:{size:11}}},y:{beginAtZero:true,grid:{color:css("--grid")},ticks:{color:css("--ink2"),callback:x=>isR(k)?"R$ "+nf(x,2):nf(x,1)}}},
+      plugins:{legend:{display:false},tooltip:Object.assign(baseOpts().plugins.tooltip,{filter:i=>i.datasetIndex===1,callbacks:{label:c=>{const r=L[c.dataIndex];return [`${icM==="dp"?"Desvio-padrão":"Amplitude"}: ${fmt(c.raw)}`,`Mediana: ${fv(k,r[4])} (de ${fv(k,r[2])} a ${fv(k,r[3])})`];}}})}})});
+  $("#incPicos").innerHTML = picos.map((p,i)=>{ const y=+p.ym.slice(0,4); return `<div class="story"><div class="n">${i+1}º</div><div><b>${mlong(p.ym)} · ${fmt(p.v)}</b><p>${FATOS[y]||FATOS[y+1]||"Previsões muito espalhadas."}</p></div></div>`; }).join("");
+}
+
+/* ---------------- META ---------------- */
+function renderMeta(){
+  const L=D.incerteza.IPCA; // [ym, dp, min, max, med] para o ano seguinte
+  const meta = y => D.meta[String(y)];
+  const lbl=L.map(r=>ml(r[0])), c=L.map(r=>meta(+r[0].slice(0,4)+1)?.[0]??null), t=L.map(r=>meta(+r[0].slice(0,4)+1)?.[1]??null);
+  mk("chMeta",{type:"line",data:{labels:lbl,datasets:[
+    line("Teto",c.map((x,i)=>x+t[i]),"transparent",{stepped:true,pointHoverRadius:0}),
+    line("Piso",c.map((x,i)=>x-t[i]),"transparent",{stepped:true,fill:"-1",backgroundColor:css("--s-band"),pointHoverRadius:0}),
+    line("Centro da meta",c,css("--s-meta"),{stepped:true,borderDash:[5,4],borderWidth:1.6,pointHoverRadius:0}),
+    line("Mercado espera",L.map(r=>r[4]),css("--s-prev"),{borderWidth:2.5})]},
+    options:baseOpts({scales:{x:{grid:{display:false},ticks:{color:css("--ink2"),autoSkipPadding:24,font:{size:11}}},y:{grid:{color:css("--grid")},ticks:{color:css("--ink2"),callback:v=>nf(v,1)+"%"}}},
+      plugins:{legend:{display:false},tooltip:Object.assign(baseOpts().plugins.tooltip,{filter:i=>i.datasetIndex>=2,callbacks:{title:it=>{const r=L[it[0].dataIndex];return `${mlong(r[0])} · previsão para ${+r[0].slice(0,4)+1}`;},label:c_=>`${c_.dataset.label}: ${nf(c_.raw,2)}%`,afterBody:it=>{const i=it[0].dataIndex;return [`Tolerância: ${nf(c[i]-t[i],2)}% a ${nf(c[i]+t[i],2)}%`];}}})}})});
+  const anos=ANOS_F.concat([ANO]);
+  const pj=anos.map(y=>prev("IPCA",y,`${y}-01`)), rr=anos.map(y=>REAL("IPCA",y));
+  mk("chMetaAno",{type:"bar",data:{labels:anos.map(String),datasets:[
+    {type:"line",label:"Aconteceu",data:rr,borderColor:"transparent",backgroundColor:css("--s-real"),pointRadius:5.5,showLine:false,order:0},
+    {type:"line",label:"Previsão de janeiro",data:pj,borderColor:"transparent",backgroundColor:css("--s-prev"),pointRadius:4.5,pointStyle:"rectRot",showLine:false,order:0},
+    {label:"Tolerância da meta",data:anos.map(y=>{const m=meta(y);return m?[m[0]-m[1],m[0]+m[1]]:null;}),backgroundColor:css("--s-band"),borderColor:alpha(css("--s-meta"),.5),borderWidth:1,borderRadius:4,barPercentage:.75,order:1}]},
+    options:baseOpts({scales:{x:{grid:{display:false},ticks:{color:css("--ink2"),autoSkipPadding:6,font:{size:11}}},y:{beginAtZero:true,grid:{color:css("--grid")},ticks:{color:css("--ink2"),callback:v=>nf(v,0)+"%"}}},
+      plugins:{legend:{display:false},tooltip:Object.assign(baseOpts().plugins.tooltip,{callbacks:{label:c_=>Array.isArray(c_.raw)?`Meta: ${nf(meta(+c_.label)[0],2)}% (de ${nf(c_.raw[0],2)}% a ${nf(c_.raw[1],2)}%)`:`${c_.dataset.label}: ${nf(c_.raw,2)}%`}})}})});
+  // KPIs
+  const dentro = ANOS_F.filter(y=>{const m=meta(y),r=REAL("IPCA",y);return m&&r!=null&&Math.abs(r-m[0])<=m[1]+1e-9;}).length;
+  const nx=semAtual("IPCA",ANO+1)?.[1], mx=meta(ANO+1)[0];
+  const desc = L.filter(r=>{const m=meta(+r[0].slice(0,4)+1);return m&&Math.abs(r[4]-m[0])>m[1]*0.5;}).length;
+  $("#metaKpis").innerHTML = [
+    ["meta_hoje",`🎯 Mercado espera para ${ANO+1}`,fv("IPCA",nx),`meta: ${nf(mx,2)}% → ${nx-mx>0?"+":""}${nf(nx-mx,2)} p.p. do centro`],
+    ["meta_den","✅ Anos dentro da meta",`${dentro} de ${ANOS_F.length}`,`IPCA fechado dentro da tolerância (${ANOS_F[0]}–${ANOS_F[ANOS_F.length-1]})`],
+    ["meta_jan","🤝 O mercado acreditava?",`${nf(pj.filter((p,i)=>{const m=meta(anos[i]);return p!=null&&m&&Math.abs(p-m[0])<=m[1];}).length/pj.filter(p=>p!=null).length*100,0)}%`,"das previsões de janeiro ficaram dentro da tolerância"]
+  ].map(([h_,l,v,s])=>`<div class="card kpi mini"><button class="help" data-h="${h_}">?</button><div class="lab">${l}</div><div class="val">${v}</div><div class="var">${s}</div></div>`).join("");
+}
+
+/* ---------------- COPOM ---------------- */
+const reuKey = r => { const [a,b]=r.slice(1).split("/"); return +b*10 + +a; };
+function renderCopom(){
+  const C=D.copom, todas=Object.keys(C).sort((a,b)=>reuKey(a)-reuKey(b));
+  const futuras=todas.filter(r=>C[r].ultima===ULT);
+  const passadas=todas.filter(r=>C[r].ultima<ULT);
+  const sh=D.extra?.selic_hoje;
+  const prox=futuras[0];
+  const pv=prox?C[prox].serie[C[prox].serie.length-1]:null;
+  const fimAno=futuras.filter(r=>r.endsWith("/"+(ANO+1))).pop();
+  const pf=fimAno?C[fimAno].serie[C[fimAno].serie.length-1]:null;
+  $("#copKpis").innerHTML = [
+    ["cop_hoje","🏦 Selic hoje",sh?nf(sh.valor,2)+"%":"–",sh?`meta em ${dbr(sh.data)}`:"aguardando a coleta da SGS"],
+    ["cop_prox",`📅 Próxima reunião (${prox?prox.replace("R","").replace("/","ª de "):"–"})`,pv?nf(pv[1],2)+"%":"–",pv?`mediana; respostas de ${nf(pv[2],2)}% a ${nf(pv[3],2)}%`:""],
+    ["cop_fim",`🔭 Fim de ${ANO+1}`,pf?nf(pf[1],2)+"%":"–",pf?`aposta para a ${fimAno.replace("R","").replace("/","ª reunião de ")}`:""]
+  ].map(([h_,l,v,s])=>`<div class="card kpi mini"><button class="help" data-h="${h_}">?</button><div class="lab">${l}</div><div class="val">${v}</div><div class="var">${s}</div></div>`).join("");
+  $("#caminhoSub").textContent = `Mediana para cada reunião futura, na pesquisa de ${dbr(ULT)}.`;
+  const cl=css("--c-Selic");
+  mk("chCaminho",{type:"bar",data:{labels:futuras.map(r=>r.replace("R","")),datasets:[
+    {type:"line",label:"Mediana",data:futuras.map(r=>C[r].serie.at(-1)[1]),borderColor:cl,backgroundColor:cl,stepped:"middle",borderWidth:2.5,pointRadius:5,order:0},
+    {label:"Mínimo a máximo",data:futuras.map(r=>[C[r].serie.at(-1)[2],C[r].serie.at(-1)[3]]),backgroundColor:alpha(cl,.2),borderRadius:6,barPercentage:.5,order:1}]},
+    options:baseOpts({scales:{x:{grid:{display:false},ticks:{color:css("--ink2"),autoSkipPadding:4,font:{size:11}},title:{display:true,text:"reunião/ano",color:css("--ink3"),font:{size:11}}},y:{beginAtZero:false,grace:"8%",grid:{color:css("--grid")},ticks:{color:css("--ink2"),callback:v=>nf(v,2)+"%"}}},
+      plugins:{legend:{display:false},tooltip:Object.assign(baseOpts().plugins.tooltip,{callbacks:{title:it=>`${it[0].label.replace("/","ª reunião de ")}`,label:c=>Array.isArray(c.raw)?`De ${nf(c.raw[0],2)}% a ${nf(c.raw[1],2)}%`:`Mediana: ${nf(c.raw,2)}%`}})}})});
+  // seletor
+  const opts=futuras.slice(0,4).concat(passadas.slice().reverse());
+  if(!$("#reuSel").options.length){ $("#reuSel").innerHTML=opts.map(r=>`<option value="${r}">${r.replace("R","").replace("/","ª reunião de ")}${C[r].ultima===ULT?" (futura)":""}</option>`).join(""); $("#reuSel").onchange=renderAposta; }
+  renderAposta();
+  // tabela de acerto
+  const comDec=passadas.filter(r=>C[r].decisao!=null);
+  let h=`<tr><th>Reunião</th><th>Última aposta</th><th>Decisão</th><th></th></tr>`;
+  passadas.slice().reverse().forEach(r=>{ const s=C[r].serie.at(-1), d=C[r].decisao; const ok=d!=null?Math.abs(d-s[1])<0.01:null;
+    h+=`<tr><td>${r.replace("R","").replace("/","ª/")}</td><td>${nf(s[1],2)}%</td><td><b>${d!=null?nf(d,2)+"%":"–"}</b></td><td>${ok==null?"":ok?'<span class="badge good">✔ acertou</span>':`<span class="badge bad">✘ ${d>s[1]?"subiu mais":"caiu mais"}</span>`}</td></tr>`; });
+  $("#tCop").innerHTML=h;
+  $("#copNote").textContent = comDec.length ? `A última aposta acertou ${comDec.filter(r=>Math.abs(C[r].decisao-C[r].serie.at(-1)[1])<0.01).length} de ${comDec.length} reuniões desde 2019.` : "As decisões entram quando o robô busca a Selic na SGS.";
+}
+function renderAposta(){
+  const r=$("#reuSel").value, C=D.copom[r]; if(!C) return;
+  $("#reuInfo").textContent = C.decisao!=null ? `decisão: ${nf(C.decisao,2)}%` : C.ultima===ULT ? `aposta atual: ${nf(C.serie.at(-1)[1],2)}%` : "";
+  const cl=css("--c-Selic");
+  mk("chAposta",{type:"line",data:{labels:C.serie.map(s=>dbr(s[0]).slice(0,5)+"/"+s[0].slice(2,4)),datasets:[
+    line("Máximo",C.serie.map(s=>s[3]),"transparent",{pointHoverRadius:0,stepped:true}),
+    line("Mínimo",C.serie.map(s=>s[2]),"transparent",{fill:"-1",backgroundColor:alpha(cl,.18),pointHoverRadius:0,stepped:true}),
+    line("Mediana",C.serie.map(s=>s[1]),cl,{stepped:true,borderWidth:2.5}),
+    ...(C.decisao!=null?[line("Decisão",C.serie.map(()=>C.decisao),css("--s-real"),{borderDash:[6,4],pointHoverRadius:0})]:[])]},
+    options:baseOpts({scales:{x:{grid:{display:false},ticks:{color:css("--ink2"),autoSkipPadding:16,font:{size:11}}},y:{grid:{color:css("--grid")},ticks:{color:css("--ink2"),callback:v=>nf(v,2)+"%"}}},
+      plugins:{legend:{display:false},tooltip:Object.assign(baseOpts().plugins.tooltip,{filter:i=>i.datasetIndex>=2,callbacks:{label:c=>`${c.dataset.label}: ${nf(c.raw,2)}%`}})}})});
+}
+
+/* ---------------- JOGO ---------------- */
+const JG = {k:"IPCA", anos:[], i:0, voce:0, merc:0, res:[], ok:false};
+const JR = {IPCA:[0,15,0.1], Selic:[1,30,0.25], PIB:[-6,8,0.1], Cambio:[1,7,0.05]};
+function jogoNovo(){
+  const pool=fechados(JG.k).filter(y=>prev(JG.k,y,`${y}-01`)!=null && REAL(JG.k,y-1)!=null);
+  const a=pool.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  Object.assign(JG,{anos:a.slice(0,5).sort((x,y)=>x-y),i:0,voce:0,merc:0,res:[]});
+  $("#jPlay").style.display=""; $("#jFim").style.display="none"; jogoRodada();
+}
+function jogoRodada(){
+  const k=JG.k, y=JG.anos[JG.i], [mn,mx,st]=JR[k];
+  JG.ok=false; $("#jRev").classList.remove("on"); $("#jOk").disabled=false; $("#jOk").textContent="Cravar meu chute";
+  $("#jRod").textContent=JG.i+1; $("#jAno").textContent=y;
+  const ctx=[["Inflação de "+(y-1),fv("IPCA",REAL("IPCA",y-1))],["Selic no fim de "+(y-1),fv("Selic",REAL("Selic",y-1))],["Dólar no fim de "+(y-1),fv("Cambio",REAL("Cambio",y-1))]];
+  if(k==="PIB") ctx[2]=["PIB de "+(y-1),fv("PIB",REAL("PIB",y-1))];
+  $("#jCtx").innerHTML=ctx.map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join("");
+  $("#jPerg").textContent = {IPCA:`Qual vai ser a inflação (IPCA) de ${y}?`,Selic:`Qual vai ser a Selic no fim de ${y}?`,PIB:`Quanto o PIB vai crescer em ${y}?`,Cambio:`Quanto vai estar o dólar no fim de ${y}?`}[k];
+  const sl=$("#jSl"); sl.min=mn; sl.max=mx; sl.step=st; const ini=REAL(k,y-1); sl.value=Math.min(mx,Math.max(mn,ini));
+  $("#jLim").innerHTML=`<span>${fv(k,mn,isR(k)?2:0)}</span><span>${fv(k,mx,isR(k)?2:0)}</span>`;
+  sl.oninput=()=>$("#jVal").textContent=fv(k,+sl.value,isR(k)?2:(st<0.25?1:2)); sl.oninput();
+  jogoDots(); jogoPlacar();
+}
+function jogoDots(){ $("#jDots").innerHTML=JG.anos.map((_,i)=>{const r=JG.res[i];return `<i class="${r==null?"":r==="v"?"w":r==="m"?"l":"e"} ${i===JG.i&&!JG.ok?"c":""}"></i>`;}).join(""); }
+function jogoPlacar(){ $("#jVoce").innerHTML=`${JG.voce}<small>você</small>`; $("#jMerc").innerHTML=`${JG.merc}<small>mercado</small>`; }
+function jogoCravar(){
+  if(JG.ok){ JG.i++; if(JG.i>=JG.anos.length) return jogoFim(); return jogoRodada(); }
+  const k=JG.k, y=JG.anos[JG.i], g=+$("#jSl").value, m=prev(k,y,`${y}-01`), r=REAL(k,y);
+  const ev=Math.abs(g-r), em=Math.abs(m-r), eps=isR(k)?0.005:0.005;
+  const res = ev<em-eps?"v":em<ev-eps?"m":"e"; JG.res[JG.i]=res; if(res==="v")JG.voce++; if(res==="m")JG.merc++; JG.ok=true;
+  const maxE=Math.max(ev,em,isR(k)?0.2:1);
+  $("#jRev").innerHTML=`<div class="callout" style="margin-bottom:10px"><b>${res==="v"?"🎉 Você ganhou do mercado!":res==="m"?"🏦 O mercado chegou mais perto.":"🤝 Empate!"}</b> ${NOME[k]} de ${y}: <b>${fv(k,r)}</b>. ${FATOS[y]?"📌 "+FATOS[y]+".":""}</div>
+    <div class="rrow"><span>Você: ${fv(k,g)}</span><div class="track"><div class="fill" style="width:${ev/maxE*100}%;background:var(--brand)"></div></div><b>${fa(k,ev)}</b></div>
+    <div class="rrow"><span>Mercado: ${fv(k,m)}</span><div class="track"><div class="fill" style="width:${em/maxE*100}%;background:var(--s-top5)"></div></div><b>${fa(k,em)}</b></div>
+    <p class="note" style="margin-top:4px">Barra = tamanho do erro. Menor é melhor.</p>`;
+  $("#jRev").classList.add("on"); $("#jOk").textContent = JG.i===JG.anos.length-1 ? "Ver resultado final" : "Próximo ano →";
+  jogoDots(); jogoPlacar();
+}
+function jogoFim(){
+  $("#jPlay").style.display="none"; const f=$("#jFim"); f.style.display="block";
+  const t=JG.voce>JG.merc?"🏆 Você ganhou do mercado!":JG.voce<JG.merc?"🏦 Deu mercado desta vez.":"🤝 Empate técnico!";
+  const txt=`Joguei contra o mercado na Bola de Cristal (${NOME[JG.k]}): ${JG.voce} × ${JG.merc}. ${location.href.split("#")[0]}#jogo`;
+  f.innerHTML=`<div class="big">${JG.voce} × ${JG.merc}</div><h3 style="margin:8px 0">${t}</h3><p style="color:var(--ink2);max-width:520px;margin:0 auto 14px">Anos jogados: ${JG.anos.join(", ")}. ${JG.voce>=JG.merc?"Prever é difícil até para quem vive disso — e você chegou junto.":"Os bancos têm equipes inteiras só para isso. Tenta de novo?"}</p>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn p" onclick="jogoNovo()">🔄 Jogar de novo</button><button class="btn o" id="jShare">📋 Copiar resultado</button></div>`;
+  $("#jShare").onclick=()=>{ navigator.clipboard?.writeText(txt).then(()=>{$("#jShare").textContent="✔ Copiado!";}).catch(()=>{}); };
+}
+
+/* ---------------- SIMULAR ---------------- */
+let simModo="ipca";
+function simAnos(){ const A=fechados("IPCA"); return A; }
+function renderSim(){
+  $("#simIpca").style.display=simModo==="ipca"?"":"none"; $("#simDolar").style.display=simModo==="dolar"?"":"none";
+  if(simModo==="dolar") return renderSimD();
+  const v0=Math.max(0,+$("#sVal").value||0), a=+$("#sIni").value, b=+$("#sFim").value;
+  const anos=simAnos().filter(y=>y>=Math.min(a,b)&&y<=Math.max(a,b));
+  let pl=v0, re=v0; const P=[v0], R=[v0], lab=[`início de ${anos[0]}`]; let h=`<tr><th>Ano</th><th>Focus previa</th><th>IPCA real</th><th>Planejado</th><th>Necessário</th><th>Diferença</th></tr>`;
+  const dec = v0<100?2:0;
+  anos.forEach(y=>{ const p=prev("IPCA",y,`${y}-01`), r=REAL("IPCA",y); pl*=1+p/100; re*=1+r/100; P.push(pl); R.push(re); lab.push(`fim de ${y}`);
+    h+=`<tr><td>${y}</td><td>${fv("IPCA",p)}</td><td>${fv("IPCA",r)}</td><td>${brl(pl,dec)}</td><td>${brl(re,dec)}</td><td class="${re>pl?"up":"dn"}">${re>pl?"faltou ":"sobrou "}${brl(Math.abs(re-pl),dec)}</td></tr>`; });
+  $("#tSim").innerHTML=h;
+  const dif=re-pl;
+  $("#sRes").innerHTML = anos.length ? `Corrigindo pelo Focus, ${brl(v0,dec)} viraria <b>${brl(pl,dec)}</b> no fim de ${anos[anos.length-1]}. Pela inflação de verdade, precisaria de <b>${brl(re,dec)}</b>.<br><br>${dif>0?`⚠️ <b>Faltariam ${brl(dif,dec)}</b> (${nf(dif/re*100,1)}% do valor): o reajuste pelo Focus ficaria para trás.`:`✅ <b>Sobrariam ${brl(-dif,dec)}</b>: o Focus previu inflação maior que a real nesse período.`}` : "Escolha um período.";
+  mk("chSim",{type:"line",data:{labels:lab,datasets:[line("Planejado (Focus)",P,css("--s-prev"),{borderWidth:2.6,pointRadius:3}),line("Necessário (IPCA real)",R,css("--s-real"),{borderWidth:2.6,pointRadius:3})]},
+    options:baseOpts({scales:{x:{grid:{display:false},ticks:{color:css("--ink2"),autoSkipPadding:10,font:{size:11}}},y:{grid:{color:css("--grid")},ticks:{color:css("--ink2"),callback:v=>brl(v,dec)}}},
+      plugins:{legend:{display:false},tooltip:Object.assign(baseOpts().plugins.tooltip,{callbacks:{label:c=>`${c.dataset.label}: ${brl(c.raw,dec)}`}})}})});
+}
+function renderSimD(){
+  const v=Math.max(0,+$("#dVal").value||0), A=fechados("Cambio"), y=+$("#dAno").value;
+  const dif=A.map(x=>{const p=prev("Cambio",x,`${x}-01`), r=REAL("Cambio",x); return (r-p)*v;});
+  const p=prev("Cambio",y,`${y}-01`), r=REAL("Cambio",y), d=(r-p)*v;
+  $("#dRes").innerHTML=`Em janeiro de ${y} o mercado previa dólar de <b>${fv("Cambio",p)}</b> para o fim do ano. Orçamento: <b>${brl(p*v)}</b>.<br>O dólar fechou em <b>${fv("Cambio",r)}</b>: a compra custou <b>${brl(r*v)}</b>.<br><br>${d>0?`⚠️ <b>Gastou ${brl(d)} a mais</b> (${nf(d/(p*v)*100,1)}% acima do orçado).`:`✅ <b>Sobraram ${brl(-d)}</b> (${nf(-d/(p*v)*100,1)}% abaixo do orçado).`}`;
+  mk("chSimD",{type:"bar",data:{labels:A.map(String),datasets:[{label:"Diferença",data:dif,backgroundColor:A.map((x,i)=>x===y?css("--ink"):dif[i]>0?css("--s-real"):css("--c-Selic")),borderRadius:5}]},
+    options:baseOpts({scales:{x:{grid:{display:false},ticks:{color:css("--ink2"),autoSkipPadding:6,font:{size:11}}},y:{grid:{color:css("--grid")},ticks:{color:css("--ink2"),callback:x=>(x>0?"+":"")+brl(x)}}},
+      plugins:{legend:{display:false},tooltip:Object.assign(baseOpts().plugins.tooltip,{callbacks:{label:c=>{const x=A[c.dataIndex];return [`Orçado com ${fv("Cambio",prev("Cambio",x,`${x}-01`))}, pagou com ${fv("Cambio",REAL("Cambio",x))}`,`Diferença: ${c.raw>0?"+":""}${brl(c.raw)}`];}}})},
+      onClick:(e,el)=>{ if(el.length){ $("#dAno").value=A[el[0].index]; renderSimD(); } }})});
+}
+
+/* ---------------- TABELA ---------------- */
+let tbK="IPCA";
+function linhas(k){ return Object.keys(D.mensal[k]).map(Number).filter(y=>y>=2002&&y<=ANO).sort((a,b)=>b-a).map(y=>{
+  const a=prev(k,y,HZ[24].ym(y)), b=prev(k,y,HZ[12].ym(y)), c=prev(k,y,HZ[6].ym(y)), r=REAL(k,y);
+  const t=t5(k,y,`${y}-01`), rowJ=prevRow(k,y,`${y}-01`);
+  return {y,a,b,c,r,t,e:r!=null&&b!=null?r-b:null,n:rowJ?.[5]??null,mn:rowJ?.[2],mx:rowJ?.[3]}; }); }
+function renderTabela(){
+  const k=tbK;
+  let h=`<tr><th>Ano</th><th>2 anos antes</th><th>1 ano antes</th><th>6 meses antes</th><th>Top 5 (jan)</th><th>Mín–máx (jan)</th><th>Aconteceu</th><th>Erro (jan)</th><th>Respostas (jan)</th></tr>`;
+  linhas(k).forEach(x=>{ h+=`<tr><td><b>${x.y}</b></td><td>${fv(k,x.a)}</td><td>${fv(k,x.b)}</td><td>${fv(k,x.c)}</td><td>${fv(k,x.t)}</td><td>${x.mn!=null?fv(k,x.mn)+" – "+fv(k,x.mx):"–"}</td><td><b>${x.r!=null?fv(k,x.r):"em andamento"}</b></td><td>${fe(k,x.e)}</td><td>${x.n??"–"}</td></tr>`; });
+  $("#tTab").innerHTML=h;
+}
+function baixarCsv(){
+  const n = v => v==null ? "" : String(Math.round(v*10000)/10000).replace(".",",");
+  let s="indicador;ano;previsao_2_anos_antes;previsao_1_ano_antes;previsao_6_meses_antes;top5_janeiro;minimo_janeiro;maximo_janeiro;realizado;erro_janeiro;respostas_janeiro\n";
+  KS.forEach(k=>linhas(k).forEach(x=>{ s+=[NOME[k]+(isR(k)?" (R$)":" (%)"),x.y,n(x.a),n(x.b),n(x.c),n(x.t),n(x.mn),n(x.mx),n(x.r),n(x.e),x.n??""].join(";")+"\n"; }));
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob(["﻿"+s],{type:"text/csv;charset=utf-8"})); a.download="bola_de_cristal_focus_x_realizado.csv"; a.click();
+}
+
+/* ---------------- navegação ---------------- */
+const RENDER={inicio:renderInicio,acertou:renderAcertou,top5:renderTop5,hoje:renderHoje,incerteza:renderIncerteza,meta:renderMeta,copom:renderCopom,jogo:()=>{},simular:renderSim,tabela:renderTabela,sobre:()=>{}};
+let atual="inicio";
+function ir(v, semHash){
+  atual=v; $$(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));
+  $$("#tabs .tab").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+  $$("#bottom button[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+  fechar(); if(!semHash) history.replaceState(null,"","#"+v);
+  requestAnimationFrame(()=>RENDER[v]()); if(!document.body.classList.contains("tv")) window.scrollTo({top:0,behavior:touring?"instant":"smooth"});
+}
+$$("[data-v]").forEach(b=>b.addEventListener("click",()=>ir(b.dataset.v)));
+$$("[data-go]").forEach(b=>b.addEventListener("click",()=>ir(b.dataset.go)));
+function abrir(id){ $("#scrim").classList.add("on"); $("#"+id).classList.add("on"); }
+function fechar(){ $("#scrim").classList.remove("on"); $$(".sheet").forEach(s=>s.classList.remove("on")); }
+$("#scrim").onclick=fechar; $$("[data-close]").forEach(b=>b.onclick=fechar);
+$("[data-menu]").onclick=()=>abrir("menu");
+$$("[data-act]").forEach(b=>b.onclick=()=>{fechar(); ({ajuda:()=>abrir("ajuda"),tour:tour,tv:tvOn})[b.dataset.act]();});
+$("#bAjuda").onclick=()=>abrir("ajuda");
+$$("#segAj button").forEach(b=>b.onclick=()=>{$$("#segAj button").forEach(x=>x.classList.toggle("on",x===b));$("#aj-duv").style.display=b.dataset.a==="duv"?"":"none";$("#aj-glo").style.display=b.dataset.a==="glo"?"":"none";});
+
+/* ---------------- ajuda "?" ---------------- */
+const HELP={
+  k_IPCA:"Mediana do mercado para a inflação do ano, na última pesquisa Focus. Embaixo: o que se previa em janeiro e a mudança nas últimas 4 semanas. A linha mostra a evolução no ano.",
+  k_Selic:"Onde o mercado acha que a Selic vai terminar o ano, na última pesquisa Focus.",
+  k_PIB:"Quanto o mercado acha que a economia vai crescer no ano.",
+  k_Cambio:"Dólar esperado para o fim do ano. Desde 2021, o Focus usa a média de dezembro.",
+  placar:"A barra é a previsão feita em janeiro; o ponto laranja é o resultado. Ponto acima da barra = veio maior que o previsto. Passe o mouse para ver o erro. O último ano ainda está em andamento.",
+  story:"Frases calculadas automaticamente com os dados mais recentes, sempre que o robô atualiza.",
+  ac_mae:"Média do tamanho do erro, sem olhar para que lado errou. É o 'quanto o mercado erra' em geral.",
+  ac_vies:"Média do erro com sinal. Se for positiva, o resultado costuma vir acima da previsão; se negativa, abaixo.",
+  ac_mosca:"Anos em que o erro foi pequeno: até 0,5 ponto percentual (ou até 3% no caso do dólar).",
+  ac_pior:"O ano com o maior erro, para o momento de previsão escolhido.",
+  erro:"Cada barra é o resultado menos a previsão. Laranja: veio acima; azul: veio abaixo. Clique numa barra para ver o funil daquele ano.",
+  funil:"Mostra a previsão para um único ano sendo refeita mês a mês. Normalmente a faixa vai se estreitando e a linha encosta no resultado só no fim.",
+  curva:"Para cada número de meses de antecedência, a média do erro de todos os anos. Mostra quanto vale uma previsão feita com muita antecedência.",
+  tab_ac:"Previsão 2 anos antes = janeiro do ano anterior; 1 ano antes = janeiro do ano; 6 meses antes = julho.",
+  t5:"O Top 5 é o grupo de 5 instituições que mais acertaram no ranking do Banco Central. O grupo muda com o tempo. A comparação usa a previsão de janeiro de cada ano.",
+  t5tab:"Quem chegou mais perto do resultado: a mediana de todos ou a mediana do Top 5.",
+  t5_v:"Em quantos anos o erro do Top 5 foi menor que o do mercado.",
+  t5_m:"Média do tamanho do erro da mediana de todas as instituições.",
+  t5_t:"Média do tamanho do erro da mediana do Top 5.",
+  leque:"Para cada ano, a barra vai da previsão mais baixa à mais alta entre todas as instituições. A bolinha é a mediana. Leque largo = muita incerteza.",
+  evo:"Cada linha é a previsão para um ano diferente, refeita toda semana. Linha subindo = o mercado está revisando para cima.",
+  todas:"Todos os indicadores que o Focus pergunta. Mudou = diferença entre a mediana de hoje e a de 4 semanas atrás.",
+  inc:"Desvio-padrão: quanto as respostas se espalham em torno da média. Os pontos laranja marcam os 3 maiores picos.",
+  inc_hoje:"Dispersão das previsões para o ano seguinte na pesquisa mais recente.",
+  inc_med:"Média de todos os meses desde 2000.",
+  inc_pct:"Exemplo: 80% quer dizer que a incerteza de hoje é maior do que em 80% dos meses da história.",
+  meta:"A linha é a inflação que o mercado espera para o ano seguinte. Quando ela sai da faixa verde, o mercado não acredita que a meta vai ser cumprida.",
+  metaano:"Faixa verde: meta com tolerância. Losango: previsão de janeiro. Bolinha: IPCA que aconteceu.",
+  meta_hoje:"Inflação esperada para o ano que vem comparada com o centro da meta.",
+  meta_den:"Anos em que o IPCA fechado ficou dentro do intervalo de tolerância da meta.",
+  meta_jan:"Em quantos anos a previsão de janeiro já ficava dentro da tolerância da meta.",
+  caminho:"Para cada reunião futura do Copom, a mediana do mercado (linha) e a faixa entre a menor e a maior aposta.",
+  aposta:"Como a aposta do mercado para uma reunião foi mudando nas semanas anteriores. Nas reuniões passadas, a linha tracejada é a decisão.",
+  coptab:"A última pesquisa antes da reunião comparada com a Selic decidida pelo Copom.",
+  cop_hoje:"Meta da Selic em vigor (fonte: SGS do Banco Central).",
+  cop_prox:"O que o mercado espera para a próxima reunião do Copom.",
+  cop_fim:"A aposta para a última reunião do ano que vem.",
+  jogo:"Você vê o que se sabia em janeiro daquele ano e chuta o resultado. O 'mercado' é a mediana do Focus em janeiro. Ganha quem tiver o menor erro.",
+  sim:"Todo começo de ano o valor é corrigido pela previsão do Focus de janeiro. Compare com a correção pela inflação que aconteceu.",
+  sim2:"A distância entre as linhas é o quanto o orçamento ficaria descasado da realidade.",
+  simd:"Orçamento = valor em dólar × dólar previsto em janeiro para o fim do ano. Custo real = valor × dólar de verdade no fim do ano.",
+  simd2:"Cada barra é um ano. Clique numa barra para ver os detalhes."
+};
+const pop=$("#pop");
+document.addEventListener("click",e=>{
+  const b=e.target.closest(".help"); if(!b){pop.classList.remove("on");return;}
+  e.stopPropagation(); pop.textContent=HELP[b.dataset.h]||""; pop.classList.add("on");
+  const r=b.getBoundingClientRect(); const w=Math.min(300,innerWidth-24);
+  pop.style.left=Math.max(12,Math.min(r.right-w,innerWidth-w-12))+"px"; pop.style.top=(r.bottom+8)+"px";
+});
+
+/* ---------------- tour ---------------- */
+const TOUR=[
+  ["inicio","#hero","Bem-vindo à Bola de Cristal","Aqui você descobre se o mercado financeiro acerta as previsões de inflação, juros, PIB e dólar."],
+  ["inicio","#kpis","O que o mercado espera agora","A previsão mais recente para este ano, comparada com o que se previa em janeiro."],
+  ["inicio","#cardPlacar","O placar","Barra = previsão de janeiro. Ponto laranja = o que aconteceu. Troque o indicador nos botões."],
+  ["acertou","#acKpis","Quanto o mercado erra","Erro médio, viés e o pior ano. Mude a antecedência lá em cima para ver o erro cair."],
+  ["acertou","#cardFunil","O funil","Como a previsão de um ano vai sendo refeita até acertar (ou não)."],
+  ["top5","#cardT5","Os melhores acertam mais?","O Top 5 do Banco Central contra a média do mercado."],
+  ["incerteza","#cardInc","Termômetro de incerteza","Quando os bancos discordam muito, é sinal de que vem turbulência."],
+  ["jogo","#cardJogo","Sua vez","Volte no tempo, chute o resultado e veja se você ganha do mercado."],
+  [null,"#bAjuda","Dúvidas? Toque no ?","Cada quadro tem um botão ? com explicação. Aqui em cima fica a central de ajuda, com glossário."],
+];
+let ti=0, touring=false; let hole, box;
+function tour(){ ti=0; touring=true; hole=document.createElement("div"); hole.className="tour-hole"; box=document.createElement("div"); box.className="tour-box"; document.body.append(hole,box); passo(); }
+function passo(){
+  const [v,sel,t,txt]=TOUR[ti]; if(v&&v!==atual) ir(v);
+  setTimeout(()=>{
+    let el=$(sel); if(innerWidth<=860 && sel==="#bAjuda") el=$("#bottom [data-menu]");
+    el.scrollIntoView({block:"center",behavior:"instant"});
+    requestAnimationFrame(()=>{
+    const r=el.getBoundingClientRect(); Object.assign(hole.style,{left:r.left-6+"px",top:r.top-6+"px",width:r.width+12+"px",height:r.height+12+"px"});
+    box.innerHTML=`<b>${t}</b><p>${txt}</p><div class="row"><span class="cnt">${ti+1} de ${TOUR.length}</span><span><button class="btn o" id="tPul">Pular</button> <button class="btn p" id="tNx">${ti===TOUR.length-1?"Concluir":"Próximo"}</button></span></div>`;
+    const bw=Math.min(330,innerWidth*0.9); let top=r.bottom+14; if(top+190>innerHeight) top=Math.max(12,r.top-200);
+    Object.assign(box.style,{left:Math.max(12,Math.min(r.left,innerWidth-bw-12))+"px",top:top+"px"});
+    $("#tNx").onclick=()=>{ti++; ti<TOUR.length?passo():fimTour();}; $("#tPul").onclick=fimTour;
+    });
+  }, 180);
+}
+function fimTour(){ touring=false; hole?.remove(); box?.remove(); try{localStorage.setItem("bc_tour","1")}catch(e){} ir("inicio"); }
+$("#bTour").onclick=tour; $("#heroTour").onclick=tour;
+
+/* ---------------- tema ---------------- */
+function tema(t){ document.documentElement.dataset.theme=t; $("#bTema").textContent=t==="dark"?"☀️":"🌙"; try{localStorage.setItem("bc_tema",t)}catch(e){} RENDER[atual](); }
+$("#bTema").onclick=()=>tema(document.documentElement.dataset.theme==="dark"?"light":"dark");
+
+/* ---------------- modo TV ---------------- */
+const TVSEQ=["inicio","acertou","hoje","incerteza","meta","top5"]; let tvT, tvI=0, tvStart;
+function tvOn(){ document.body.classList.add("tv"); tvI=0; ir(TVSEQ[0]); document.documentElement.requestFullscreen?.().catch(()=>{}); tvTick(); }
+function tvTick(){ clearInterval(tvT); tvStart=Date.now(); $("#tvLab").textContent="Modo TV · "+$(`#tabs [data-v="${atual}"]`).textContent;
+  tvT=setInterval(()=>{ const p=(Date.now()-tvStart)/20000; $("#prog").style.width=Math.min(100,p*100)+"%";
+    if(p>=1){ tvI=(tvI+1)%TVSEQ.length; ir(TVSEQ[tvI]); tvTick(); } },200); }
+function tvOff(){ document.body.classList.remove("tv"); clearInterval(tvT); if(document.fullscreenElement) document.exitFullscreen(); }
+$("#bTV").onclick=tvOn; $("#tvSair").onclick=tvOff;
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ if(document.body.classList.contains("tv")) tvOff(); fechar(); }});
+
+/* ---------------- início ---------------- */
+(function init(){
+  let t="light"; try{ t=localStorage.getItem("bc_tema") || (matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"); }catch(e){}
+  document.documentElement.dataset.theme=t; $("#bTema").textContent=t==="dark"?"☀️":"🌙";
+  segInd("segPlacar",k=>{plK=k;renderPlacar();});
+  segInd("segAcInd",k=>{acK=k;funY=null;renderAcertou();});
+  segBind("segAcH",d=>{acH=+d.h;renderAcertou();});
+  $("#funAno").onchange=()=>{funY=+$("#funAno").value;renderFunil();};
+  segInd("segT5",k=>{t5K=k;renderTop5();});
+  segInd("segHoje",k=>{hjK=k;renderHoje();});
+  $("#segTodas").innerHTML=[ANO,ANO+1,ANO+2,ANO+3].map(y=>`<button data-y="${y}" ${y===ANO+1?'class="on"':""}>${y}</button>`).join("");
+  segBind("segTodas",d=>{tdRef=+d.y;renderTodas();});
+  segInd("segInc",k=>{icK=k;renderIncerteza();});
+  segBind("segIncM",d=>{icM=d.m;renderIncerteza();});
+  segInd("segJogo",k=>{JG.k=k;jogoNovo();});
+  $("#jNovo").onclick=jogoNovo; $("#jOk").onclick=jogoCravar;
+  segBind("segSim",d=>{simModo=d.s;renderSim();});
+  const SA=simAnos(); $("#sIni").innerHTML=SA.map(y=>`<option>${y}</option>`).join(""); $("#sFim").innerHTML=SA.slice().reverse().map(y=>`<option>${y}</option>`).join("");
+  $("#sIni").value=2015; $("#sFim").value=SA[SA.length-1];
+  ["sVal","sIni","sFim"].forEach(id=>$("#"+id).addEventListener("input",renderSim));
+  $$("[data-ex]").forEach(b=>b.onclick=()=>{const [v,a,z]=b.dataset.ex.split(","); $("#sVal").value=v; $("#sIni").value=a; $("#sFim").value=Math.min(+z,SA[SA.length-1]); renderSim();});
+  const DA=fechados("Cambio"); $("#dAno").innerHTML=DA.slice().reverse().map(y=>`<option>${y}</option>`).join(""); $("#dAno").value=DA.includes(2024)?2024:DA[DA.length-1];
+  ["dVal","dAno"].forEach(id=>$("#"+id).addEventListener("input",renderSimD));
+  segInd("segTab",k=>{tbK=k;renderTabela();});
+  $("#bCsv").onclick=baixarCsv;
+  $("#ftUpd").textContent = "gerado em " + dbr(D.gerado_em);
+  const fo=D.fontes_ok||{}, rf=D.real_fonte||{};
+  $("#fontesOk").textContent="Última coleta com sucesso — Focus: "+dbr(fo.focus)+" · PTAX: "+dbr(fo.ptax)+" · SGS: "+(fo.sgs?dbr(fo.sgs):"ainda não (usando valores oficiais de reserva)")+".";
+  jogoNovo();
+  const h=location.hash.slice(1); ir(RENDER[h]?h:"inicio", !RENDER[h]);
+  if (new URLSearchParams(location.search).has("tv")) tvOn();
+  addEventListener("hashchange",()=>{const h=location.hash.slice(1); if(RENDER[h]&&h!==atual) ir(h,true);});
+})();
+</script>
+</body>
+</html>
